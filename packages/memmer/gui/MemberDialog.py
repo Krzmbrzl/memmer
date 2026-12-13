@@ -340,10 +340,6 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
             lambda _: self.__fee_related_data_changed.emit()
         )
 
-        self.honorary_member_checkbox.toggled.connect(
-            lambda _: self.__fee_related_data_changed.emit()
-        )
-
         self.sepa_mandate_checkbox.toggled.connect(self.__sepa_mandate_given)
         self.iban_edit.textChanged.connect(self.__format_iban)
         self.iban_edit.textChanged.connect(self.__deduce_data_from_iban)
@@ -782,8 +778,6 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
         if member.email_address:
             self.email_edit.setText(member.email_address)
 
-        self.honorary_member_checkbox.setChecked(member.is_honorary_member)
-
         self.entry_date_edit.setDate(
             QDate.fromString(member.entry_date.isoformat(), Qt.DateFormat.ISODate)
         )
@@ -892,7 +886,6 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
             if self.exited_checkbox.isChecked()
             else None
         )
-        is_honorary = self.honorary_member_checkbox.isChecked()
         discount_ids = self.__chosen_discount_ids()
 
         participation_model = self.sessions_table.model()
@@ -937,7 +930,6 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
             dummy.entry_date = entry_date  # type: ignore
             if exit_date is not None:
                 dummy.exit_date = exit_date  # type: ignore
-            dummy.is_honorary_member = is_honorary
             dummy.participating_sessions = [
                 Session(id=sid, membership_fee=fee, duration=duration)
                 for sid, fee, duration in session_specs
@@ -1230,7 +1222,6 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
             "city": set_city,
             "phone_number": or_none(self.phone_number_edit.text()),
             "email_address": or_none(self.email_edit.text()),
-            "is_honorary_member": self.honorary_member_checkbox.isChecked(),
             "entry_date": self.entry_date_edit.date().toPython(),
             "exit_date": (
                 self.exit_date_edit.date().toPython()

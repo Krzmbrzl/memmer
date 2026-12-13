@@ -393,13 +393,6 @@
                 </item>
                </layout>
               </item>
-              <item row="1" column="1">
-               <widget class="QCheckBox" name="honorary_member_checkbox">
-                <property name="text">
-                 <string>Honorary member</string>
-                </property>
-               </widget>
-              </item>
              </layout>
             </widget>
            </item>

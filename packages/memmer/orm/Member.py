@@ -60,9 +60,6 @@ class Member(Base):
     )
     exit_date: Mapped[Optional[datetime.date]]
 
-    # Honorary members don't have to pay the base fee
-    is_honorary_member: Mapped[bool] = mapped_column(default=False)
-
     # Relations
     participating_sessions: Mapped[List["Session"]] = relationship(  # type: ignore
         back_populates="members", secondary="participations", passive_deletes=True

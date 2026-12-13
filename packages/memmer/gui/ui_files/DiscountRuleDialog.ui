@@ -245,33 +245,7 @@
         </item>
        </widget>
       </item>
-      <item row="4" column="0">
-       <widget class="QLabel" name="honorary_label">
-        <property name="text">
-         <string>are honorary members</string>
-        </property>
-       </widget>
-      </item>
       <item row="4" column="1">
-       <widget class="QComboBox" name="honorary_combo">
-        <item>
-         <property name="text">
-          <string>Doesn't matter</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>Yes</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>No</string>
-         </property>
-        </item>
-       </widget>
-      </item>
-      <item row="5" column="1">
        <widget class="QCheckBox" name="assigned_checkbox">
         <property name="text">
          <string>have been assigned this discount</string>

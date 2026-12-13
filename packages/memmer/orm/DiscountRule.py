@@ -45,7 +45,6 @@ class DiscountRule(Base):
     max_age: Mapped[Optional[int]]
     min_membership_years: Mapped[Optional[int]]
     trainer: Mapped[Optional[bool]]
-    honorary: Mapped[Optional[bool]]
 
     # Only used when ranking by family
     min_children: Mapped[Optional[int]]

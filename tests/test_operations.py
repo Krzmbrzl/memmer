@@ -25,6 +25,8 @@ from memmer.orm import (
     OneTimeFee,
     Participation,
     FeeOverride,
+    DiscountRule,
+    MemberDiscount,
 )
 from memmer.queries import (
     are_related,
@@ -274,7 +276,6 @@ class TestOperations(unittest.TestCase):
         dummy = Member()
         dummy.birthday = member.birthday
         dummy.entry_date = member.entry_date
-        dummy.is_honorary_member = member.is_honorary_member
         dummy.participating_sessions = list(member.participating_sessions)
         dummy.trained_sessions = list(member.trained_sessions)
         dummy.relatives = get_relatives(session, member)
@@ -524,7 +525,10 @@ class TestOperations(unittest.TestCase):
             shortSession, _, _ = get_sessions(session)
 
             # Honorary members don't have to pay the base fee
-            dirk.is_honorary_member = True
+            honorary = session.scalars(
+                select(DiscountRule).where(DiscountRule.name == "Honorary members")
+            ).one()
+            session.add(MemberDiscount(member_id=dirk.id, rule_id=honorary.id))
             self.assertEqual(compute_monthly_fee(session, dirk), 0)
 
             dirk.participating_sessions.append(shortSession)

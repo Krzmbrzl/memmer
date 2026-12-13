@@ -210,7 +210,7 @@
 <context>
     <name>DiscountRuleDialog</name>
     <message>
-        <location filename="../DiscountRuleDialog.py" line="+110"/>
+        <location filename="../DiscountRuleDialog.py" line="+106"/>
         <source>For example 80 for a discount of 20%.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -343,14 +343,14 @@
         <location line="+7"/>
         <location line="+23"/>
         <location line="+23"/>
-        <location line="+91"/>
+        <location line="+65"/>
         <location line="+23"/>
         <location line="+23"/>
         <source>Any</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-167"/>
+        <location line="-141"/>
         <source>are at most (years old)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -366,29 +366,21 @@
     </message>
     <message>
         <location line="+8"/>
-        <location line="+26"/>
         <source>Doesn&apos;t matter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-21"/>
-        <location line="+26"/>
+        <location line="+5"/>
         <source>Yes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-21"/>
-        <location line="+26"/>
+        <location line="+5"/>
         <source>No</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-18"/>
-        <source>are honorary members</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+26"/>
+        <location line="+8"/>
         <source>have been assigned this discount</source>
         <translation type="unfinished"></translation>
     </message>
@@ -533,16 +525,6 @@
     <message>
         <location line="+0"/>
         <source>not a trainer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>honorary</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>not honorary</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1014,7 +996,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+154"/>
+        <location line="+150"/>
         <source>Please enter the first name</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1209,12 +1191,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+110"/>
         <source>({age} years)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+272"/>
+        <location line="+270"/>
         <source>Unknown</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1303,12 +1285,12 @@
         <location line="+9"/>
         <location line="+226"/>
         <location line="+15"/>
-        <location line="+83"/>
+        <location line="+76"/>
         <source>dd.MM.yyyy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-280"/>
+        <location line="-273"/>
         <source>Address</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1398,12 +1380,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+9"/>
-        <source>Honorary member</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+24"/>
+        <location line="+26"/>
         <source>Payment</source>
         <translation type="unfinished"></translation>
     </message>

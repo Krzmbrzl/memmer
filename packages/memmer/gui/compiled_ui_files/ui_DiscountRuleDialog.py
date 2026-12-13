@@ -174,23 +174,10 @@ class Ui_DiscountRuleDialog(object):
 
         self.conditions_form.setWidget(3, QFormLayout.ItemRole.FieldRole, self.trainer_combo)
 
-        self.honorary_label = QLabel(self.conditions_group)
-        self.honorary_label.setObjectName(u"honorary_label")
-
-        self.conditions_form.setWidget(4, QFormLayout.ItemRole.LabelRole, self.honorary_label)
-
-        self.honorary_combo = QComboBox(self.conditions_group)
-        self.honorary_combo.addItem("")
-        self.honorary_combo.addItem("")
-        self.honorary_combo.addItem("")
-        self.honorary_combo.setObjectName(u"honorary_combo")
-
-        self.conditions_form.setWidget(4, QFormLayout.ItemRole.FieldRole, self.honorary_combo)
-
         self.assigned_checkbox = QCheckBox(self.conditions_group)
         self.assigned_checkbox.setObjectName(u"assigned_checkbox")
 
-        self.conditions_form.setWidget(5, QFormLayout.ItemRole.FieldRole, self.assigned_checkbox)
+        self.conditions_form.setWidget(4, QFormLayout.ItemRole.FieldRole, self.assigned_checkbox)
 
 
         self.main_layout.addWidget(self.conditions_group)
@@ -306,11 +293,6 @@ class Ui_DiscountRuleDialog(object):
         self.trainer_combo.setItemText(0, QCoreApplication.translate("DiscountRuleDialog", u"Doesn't matter", None))
         self.trainer_combo.setItemText(1, QCoreApplication.translate("DiscountRuleDialog", u"Yes", None))
         self.trainer_combo.setItemText(2, QCoreApplication.translate("DiscountRuleDialog", u"No", None))
-
-        self.honorary_label.setText(QCoreApplication.translate("DiscountRuleDialog", u"are honorary members", None))
-        self.honorary_combo.setItemText(0, QCoreApplication.translate("DiscountRuleDialog", u"Doesn't matter", None))
-        self.honorary_combo.setItemText(1, QCoreApplication.translate("DiscountRuleDialog", u"Yes", None))
-        self.honorary_combo.setItemText(2, QCoreApplication.translate("DiscountRuleDialog", u"No", None))
 
         self.assigned_checkbox.setText(QCoreApplication.translate("DiscountRuleDialog", u"have been assigned this discount", None))
         self.family_group.setTitle(QCoreApplication.translate("DiscountRuleDialog", u"Family", None))

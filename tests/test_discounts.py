@@ -130,14 +130,12 @@ class TestDiscountsSQLite(DatabaseTestCase):
             {"max_age": 40},
             {"min_membership_years": 10},
             {"trainer": False},
-            {"honorary": False},
         ]
         failing = [
             {"min_age": 41},
             {"max_age": 39},
             {"min_membership_years": 11},
             {"trainer": True},
-            {"honorary": True},
             {"assigned_only": True},
         ]
 

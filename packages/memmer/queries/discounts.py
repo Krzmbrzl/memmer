@@ -61,7 +61,6 @@ class Person:
     age: int
     membership_years: int
     is_trainer: bool
-    is_honorary: bool
     assigned: FrozenSet[int] = frozenset()
 
 
@@ -89,7 +88,6 @@ class Rule:
     max_age: Optional[int] = None
     min_membership_years: Optional[int] = None
     trainer: Optional[bool] = None
-    honorary: Optional[bool] = None
     min_children: Optional[int] = None
     min_adults: Optional[int] = None
     max_adults: Optional[int] = None
@@ -121,8 +119,6 @@ class Rule:
         ):
             return False
         if self.trainer is not None and person.is_trainer != self.trainer:
-            return False
-        if self.honorary is not None and person.is_honorary != self.honorary:
             return False
         return True
 
@@ -254,7 +250,7 @@ def legacy_discount_rules() -> List[DiscountRule]:
             percentages=percentages(0),
             fixed_sessions=False,
             hourly_sessions=False,
-            honorary=True,
+            assigned_only=True,
         ),
     ]
 

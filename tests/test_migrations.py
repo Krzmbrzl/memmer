@@ -7,6 +7,7 @@ import datetime
 import unittest
 from decimal import Decimal
 
+import sqlalchemy
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from sqlalchemy import inspect, select, text
@@ -56,6 +57,23 @@ class TestMigrationsSQLite(DatabaseTestCase):
                 enforced = connection.execute(text("PRAGMA foreign_keys")).scalar()
             self.assertEqual(enforced, 1)
 
+    def insert_old_member(self, connection, honorary: bool = False, **kwargs):
+        """Adds a member as stored before honorary membership became a discount"""
+        member = _member(**kwargs)
+        values = {key: value for key, value in vars(member).items() if key[0] != "_"}
+        values.pop("relatives")
+        values["gender"] = member.gender.name
+        values["is_honorary_member"] = honorary
+        columns = [
+            (
+                sqlalchemy.column(name, sqlalchemy.Date())
+                if isinstance(value, datetime.date)
+                else sqlalchemy.column(name)
+            )
+            for name, value in values.items()
+        ]
+        connection.execute(sqlalchemy.table("members", *columns).insert(), values)
+
     def create_pre_migration_database(self):
         """A database as created by memmer before it used migrations"""
         upgrade_schema(self.engine, "0001")
@@ -64,9 +82,8 @@ class TestMigrationsSQLite(DatabaseTestCase):
             connection.execute(
                 text("INSERT INTO sessions (name, membership_fee) VALUES ('A', 16)")
             )
+            self.insert_old_member(connection, id=1)
         with DBSession(self.engine) as session:
-            session.add(_member(id=1))
-            session.flush()
             session.add_all(
                 [
                     Participation(member_id=1, session_id=1),
@@ -150,6 +167,34 @@ class TestMigrationsSQLite(DatabaseTestCase):
         upgrade_schema(self.engine)
 
         self.assert_has_legacy_discounts()
+
+    def honorary_member_ids(self):
+        query = text(
+            "SELECT member_id FROM member_discounts JOIN discount_rules "
+            "ON rule_id = discount_rules.id WHERE name = 'Honorary members'"
+        )
+        with self.engine.connect() as connection:
+            return connection.execute(query).scalars().all()
+
+    def test_honorary_members_get_the_discount(self):
+        self.create_pre_migration_database()
+        with self.engine.begin() as connection:
+            self.insert_old_member(connection, id=2, honorary=True)
+
+        upgrade_schema(self.engine)
+
+        self.assertEqual(self.honorary_member_ids(), [2])
+        self.assert_matches_models()
+
+        downgrade_schema(self.engine, "0003")
+
+        query = text("SELECT id FROM members WHERE is_honorary_member")
+        with self.engine.connect() as connection:
+            self.assertEqual(connection.execute(query).scalars().all(), [2])
+
+        upgrade_schema(self.engine)
+
+        self.assertEqual(self.honorary_member_ids(), [2])
 
     def test_upgrade_adds_hourly_rate(self):
         self.create_pre_migration_database()

@@ -262,11 +262,6 @@ class Ui_MemberDialog(object):
 
         self.formLayout_4.setLayout(3, QFormLayout.ItemRole.FieldRole, self.horizontalLayout_4)
 
-        self.honorary_member_checkbox = QCheckBox(self.membership_group)
-        self.honorary_member_checkbox.setObjectName(u"honorary_member_checkbox")
-
-        self.formLayout_4.setWidget(1, QFormLayout.ItemRole.FieldRole, self.honorary_member_checkbox)
-
 
         self.verticalLayout.addWidget(self.membership_group)
 
@@ -618,7 +613,6 @@ class Ui_MemberDialog(object):
         self.entry_date_edit.setDisplayFormat(QCoreApplication.translate("MemberDialog", u"dd.MM.yyyy", None))
         self.exit_date_edit.setDisplayFormat(QCoreApplication.translate("MemberDialog", u"dd.MM.yyyy", None))
         self.exited_checkbox.setText(QCoreApplication.translate("MemberDialog", u"Exited", None))
-        self.honorary_member_checkbox.setText(QCoreApplication.translate("MemberDialog", u"Honorary member", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.general_tab), QCoreApplication.translate("MemberDialog", u"General", None))
         self.bank_group.setTitle(QCoreApplication.translate("MemberDialog", u"Bank details", None))
         self.sepa_mandate_label.setText(QCoreApplication.translate("MemberDialog", u"SEPA mandate", None))

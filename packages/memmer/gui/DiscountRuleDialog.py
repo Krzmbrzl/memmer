@@ -10,14 +10,14 @@ from typing import Optional, Sequence, Tuple
 from dataclasses import replace
 from decimal import Decimal
 
-from PySide6.QtWidgets import QComboBox, QSpinBox
+from PySide6.QtWidgets import QSpinBox
 
 from memmer.gui import MemmerDialog, FormValidator, Issue, error
 from memmer.orm import RankBy
 from memmer.queries import Rule, parse_percentages, format_percentages
 from memmer.queries.discounts import DEFAULT_GROUP
 
-# The entries of the trainer/honorary combo boxes
+# The entries of the trainer combo box
 _TRISTATE = (None, True, False)
 
 
@@ -61,9 +61,6 @@ class DiscountRuleDialog(MemmerDialog, Ui_DiscountRuleDialog):
             (self.ranked_adults_spin, "ranked_adults"),
         )
 
-    def __tristate_combos(self) -> Tuple[Tuple[QComboBox, str], ...]:
-        return ((self.trainer_combo, "trainer"), (self.honorary_combo, "honorary"))
-
     def __init_state(self, groups: Sequence[str]):
         rule = self.__rule
 
@@ -83,8 +80,7 @@ class DiscountRuleDialog(MemmerDialog, Ui_DiscountRuleDialog):
         for spin, name in self.__optional_spins():
             value = getattr(rule, name)
             spin.setValue(-1 if value is None else value)
-        for combo, name in self.__tristate_combos():
-            combo.setCurrentIndex(_TRISTATE.index(getattr(rule, name)))
+        self.trainer_combo.setCurrentIndex(_TRISTATE.index(rule.trainer))
 
         self.rank_combo.setCurrentIndex(rule.rank_by.value)
         self.__ranking_changed()
@@ -180,8 +176,7 @@ class DiscountRuleDialog(MemmerDialog, Ui_DiscountRuleDialog):
         values = {}
         for spin, name in self.__optional_spins():
             values[name] = None if spin.value() < 0 else spin.value()
-        for combo, name in self.__tristate_combos():
-            values[name] = _TRISTATE[combo.currentIndex()]
+        values["trainer"] = _TRISTATE[self.trainer_combo.currentIndex()]
 
         # Keep the family settings out of rules that don't use them
         if self.__ranking() != RankBy.Family:

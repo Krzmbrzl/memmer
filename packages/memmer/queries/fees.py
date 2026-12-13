@@ -170,7 +170,6 @@ def _person(
         age=nominal_year_diff(member.birthday, target_date),
         membership_years=nominal_year_diff(member.entry_date, target_date),
         is_trainer=len(member.trained_sessions) > 0,
-        is_honorary=bool(member.is_honorary_member),
         assigned=frozenset(assigned),
     )
 

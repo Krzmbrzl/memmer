@@ -276,10 +276,6 @@ class DiscountRulesDialog(MemmerDialog, Ui_DiscountRulesDialog):
             conditions.append(
                 self.tr("trainer") if rule.trainer else self.tr("not a trainer")
             )
-        if rule.honorary is not None:
-            conditions.append(
-                self.tr("honorary") if rule.honorary else self.tr("not honorary")
-            )
         if rule.assigned_only:
             conditions.append(self.tr("assigned"))
         add(rule.min_children, self.tr("≥ {} children"))
