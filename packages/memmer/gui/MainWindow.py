@@ -93,10 +93,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         )
 
         self.new_member_action.triggered.connect(
-            lambda: MemberDialog(parent=self).show()
+            lambda: MemberDialog(parent=self).open()
         )
         self.new_session_action.triggered.connect(
-            lambda: SessionDialog(parent=self).show()
+            lambda: SessionDialog(parent=self).open()
         )
 
         self.session_deleted.connect(

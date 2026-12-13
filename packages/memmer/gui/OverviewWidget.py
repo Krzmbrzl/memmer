@@ -160,7 +160,7 @@ class OverviewWidget(MemmerWidget, Ui_OverviewWidget):
         if member is not None:
             dialog = MemberDialog(member=member, parent=self)
 
-            dialog.show()
+            dialog.open()
 
     def __session_activated(self, index: QModelIndex | QPersistentModelIndex):
         model = index.model()
@@ -173,4 +173,4 @@ class OverviewWidget(MemmerWidget, Ui_OverviewWidget):
         if session is not None:
             dialog = SessionDialog(session=session, parent=self)
 
-            dialog.show()
+            dialog.open()
