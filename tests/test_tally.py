@@ -66,7 +66,8 @@ class TestTallyAssembly(unittest.TestCase):
         ).one()
 
     def test_exited_members_are_skipped_unless_they_owe_one_time_fees(self):
-        collection_date = datetime.date(2026, 11, 2)
+        # Members without an entry date join today, so collect after that
+        collection_date = datetime.date.today() + datetime.timedelta(days=1)
         past = datetime.date(2020, 1, 1)
 
         with self.Session() as session:
