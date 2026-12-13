@@ -13,6 +13,28 @@ jobs:
 
     env:
       PYTHONPATH: '${{ github.workspace }}/packages'
+      # Without these, the tests against database servers are skipped
+      MEMMER_TEST_POSTGRES_URL: 'postgresql://postgres:memmer@127.0.0.1:5432/postgres'
+      MEMMER_TEST_MYSQL_URL: 'mysql://root:memmer@127.0.0.1:3306/mysql'
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: memmer
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: memmer
+        ports:
+          - 3306:3306
+        # A TCP ping, as the temporary server used during setup only has a socket
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pmemmer" --health-interval 5s --health-timeout 5s --health-retries 40
 
     steps:
     - uses: actions/checkout@v4
@@ -20,7 +42,10 @@ jobs:
         fetch-depth: 1
 
     - name: Install dependencies
-      run: pip3 install -r requirements.txt
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libmysqlclient-dev pkg-config
+        pip3 install -r requirements.txt mysqlclient "psycopg[binary]"
       shell: bash
 
     - name: Run tests
