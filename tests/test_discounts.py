@@ -245,6 +245,42 @@ class TestDiscountsSQLite(DatabaseTestCase):
         # 5 and 4 in full, two children at half, one child free
         self.assertEqual(total, 5 + 4 + 2 + 2)
 
+    def test_preview_ranks_a_member_with_its_assigned_discounts(self):
+        child = self.add_member("Child", 2020)
+        sibling = self.add_member("Sibling", 2020)
+        self.participate(sibling, "cheaper", membership_fee=Decimal(14))
+        make_relation(self.db, child, sibling)
+        self.db.commit()
+
+        # The unsaved copy of the child the GUI previews
+        preview = Member(
+            birthday=child.birthday,
+            entry_date=child.entry_date,
+            participating_sessions=[Session(membership_fee=Decimal(16), name="c")],
+        )
+        preview.relatives = [sibling]
+
+        fee = compute_monthly_fee(
+            self.db,
+            preview,
+            target_date=TODAY,
+            rules=[
+                Rule(
+                    "own",
+                    parse_percentages("50"),
+                    group_name="o",
+                    id=1,
+                    assigned_only=True,
+                ),
+                rule("siblings", "100,50", rank_by=RankBy.Family),
+            ],
+            member_id=child.id,
+            assigned_rule_ids={1},
+        )
+
+        # With its own discount the child pays less than the sibling
+        self.assertEqual(fee, 5)
+
     def test_evaluation_names_the_rules_that_reduced_the_fee(self):
         result = evaluate_monthly_fee(
             self.db,

@@ -180,7 +180,11 @@ def _to_decimal(value: Fraction) -> Decimal:
 
 
 def _family_fee(
-    session: Session, member: morm.Member, target_date: date, rules: Sequence[Rule]
+    session: Session,
+    member: morm.Member,
+    target_date: date,
+    rules: Sequence[Rule],
+    assigned_rule_ids: AbstractSet[int],
 ) -> Fraction:
     """The fee by which a relative is ranked in family discounts"""
     override = _get_override(session, member.id)
@@ -188,7 +192,7 @@ def _family_fee(
         return Fraction(override.amount)
 
     parts = _fee_parts(session, member, target_date)
-    person = _person(member, target_date, get_assigned_rule_ids(session, member.id))
+    person = _person(member, target_date, assigned_rule_ids)
     discounts = evaluate_rules(rules, person, parts, lambda _: None)
 
     return sum(
@@ -262,7 +266,18 @@ def evaluate_monthly_fee(
                     FamilyMember(
                         member_id=member_id if current is member else current.id,
                         is_child=age < CHILD_AGE_LIMIT,
-                        fee=_family_fee(session, current, target_date, others),
+                        fee=_family_fee(
+                            session,
+                            current,
+                            target_date,
+                            others,
+                            # The member itself may be a stand-in without an id
+                            (
+                                assigned_rule_ids
+                                if current is member
+                                else get_assigned_rule_ids(session, current.id)
+                            ),
+                        ),
                     )
                 )
 
