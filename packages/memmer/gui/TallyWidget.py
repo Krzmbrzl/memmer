@@ -153,6 +153,19 @@ class TallyWidget(MemmerWidget, Ui_TallyWidget):
         if not self.validator.validate():
             return
 
+        # A change saved while the tally is pending would be part of it, and get
+        # lost if the tally is discarded
+        if self.parent_mainwindow().open_editors():
+            QMessageBox.warning(
+                self,
+                self.tr("Dialogs still open"),
+                self.tr(
+                    "Please close the open member and session dialogs before "
+                    "creating a tally."
+                ),
+            )
+            return
+
         qt_date = self.collection_date_input.date()
         collection_date = datetime.date(
             year=qt_date.year(), month=qt_date.month(), day=qt_date.day()

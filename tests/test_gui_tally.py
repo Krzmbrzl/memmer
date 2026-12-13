@@ -4,6 +4,7 @@
 # <https://github.com/Krzmbrzl/memmer/blob/main/LICENSE>.
 
 import datetime
+import os
 import sys
 import tempfile
 import unittest
@@ -43,6 +44,12 @@ class TestTally(GuiTestCase):
     def create_tally(self, keep: bool):
         dialog = self.patch(sys.modules["memmer.gui.TallyWidget"], "TallyResultDialog")
         dialog.return_value.decision = "keep" if keep else "discard"
+        # While the tally is pending, nothing else can be opened
+        blocked = []
+        dialog.return_value.exec.side_effect = lambda: blocked.append(
+            not self.window.menu_new.isEnabled()
+            and not self.window.tally_page.back_button.isEnabled()
+        )
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
 
@@ -53,6 +60,21 @@ class TestTally(GuiTestCase):
         self.wait_until(lambda: page.create_button.isEnabled())
         self.settle()
         dialog.assert_called_once()
+        self.assertEqual(blocked, [True])
+
+    def test_no_tally_while_a_member_is_being_edited(self):
+        self.connect()
+        self.window.new_member_action.trigger()
+
+        self.window.main_menu.tally_button.click()
+        page = self.window.tally_page
+        with tempfile.TemporaryDirectory() as directory:
+            page.out_dir_input.path = directory
+            page.create_button.click()
+            self.settle()
+
+            self.warnings.assert_called_once()
+            self.assertEqual(os.listdir(directory), [])
 
     def billed_fees_after(self, keep: bool):
         self.connect()

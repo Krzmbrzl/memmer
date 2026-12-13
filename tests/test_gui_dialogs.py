@@ -39,22 +39,46 @@ class TestDialogs(GuiTestCase):
         assert dialog is not None
         return dialog
 
-    def test_editing_blocks_the_main_window(self):
-        # So that nothing gets saved while e.g. a tally is pending
-        for action, dialog_type in (
-            (self.window.new_member_action, MemberDialog),
-            (self.window.new_session_action, SessionDialog),
-        ):
-            dialog = self.open_from_menu(action, dialog_type)
-            self.assertTrue(dialog.isModal())
-            dialog.reject()
+    def editors(self, dialog_type):
+        return [d for d in self.window.findChildren(dialog_type) if d.isVisible()]
 
+    def activate(self, table, row=0):
+        table.activated.emit(table.model().index(row, 0))
+
+    def test_several_dialogs_but_one_per_member(self):
+        self.window.new_member_action.trigger()
         self.window.main_menu.overview_button.click()
         table = self.window.overview_page.member_table
-        table.activated.emit(table.model().index(0, 0))
-        dialog = self.window.overview_page.findChild(MemberDialog)
-        assert dialog is not None
-        self.assertTrue(dialog.isModal())
+
+        self.activate(table)
+        self.activate(table)
+
+        dialogs = self.editors(MemberDialog)
+        self.assertEqual(len(dialogs), 2)
+        self.assertFalse(any(dialog.isModal() for dialog in dialogs))
+
+    def test_one_dialog_per_session(self):
+        dialog = SessionDialog(parent=self.window)
+        dialog.name_edit.setText("Dance")
+        dialog.save_button.click()
+        self.settle()
+        self.window.main_menu.overview_button.click()
+
+        self.activate(self.window.overview_page.session_table)
+        self.activate(self.window.overview_page.session_table)
+
+        self.assertEqual(len(self.editors(SessionDialog)), 1)
+
+    def test_disconnecting_closes_the_dialogs(self):
+        # They would otherwise save into the next database
+        self.window.new_member_action.trigger()
+        self.window.new_session_action.trigger()
+
+        self.window.main_menu.disconnect_button.click()
+        self.wait_until(lambda: self.window.data_manager is None)
+
+        self.assertEqual(self.editors(MemberDialog), [])
+        self.assertEqual(self.editors(SessionDialog), [])
 
     def test_creating_twice_creates_one_member(self):
         dialog = MemberDialog(parent=self.window)

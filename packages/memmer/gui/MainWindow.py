@@ -5,7 +5,7 @@
 
 from .compiled_ui_files.ui_MainWindow import Ui_MainWindow
 
-from typing import Callable, Optional, Set
+from typing import Callable, List, Optional, Set
 
 from PySide6.QtWidgets import QApplication, QDialog, QMainWindow, QMessageBox
 from PySide6.QtCore import Signal
@@ -92,12 +92,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             lambda: self.__switch_to(self.main_menu)
         )
 
-        self.new_member_action.triggered.connect(
-            lambda: MemberDialog(parent=self).open()
-        )
-        self.new_session_action.triggered.connect(
-            lambda: SessionDialog(parent=self).open()
-        )
+        self.new_member_action.triggered.connect(lambda: self.edit_member())
+        self.new_session_action.triggered.connect(lambda: self.edit_session())
 
         self.session_deleted.connect(
             lambda session: self.__status_update(
@@ -139,6 +135,46 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.__switch_to(self.connect_page)
 
+    def open_editors(self) -> List[MemberDialog | SessionDialog]:
+        """The member and session dialogs that are currently open"""
+        return [
+            dialog
+            for dialog in self.findChildren(QDialog)
+            if isinstance(dialog, (MemberDialog, SessionDialog)) and dialog.isVisible()
+        ]
+
+    def edit_member(self, member: Optional[Member] = None):
+        """Shows a dialog for the given member, or for a new one"""
+        for dialog in self.open_editors():
+            if (
+                member is not None
+                and isinstance(dialog, MemberDialog)
+                and dialog.member is member
+            ):
+                dialog.raise_()
+                dialog.activateWindow()
+                return
+
+        MemberDialog(member=member, parent=self).show()
+
+    def edit_session(self, session: Optional[Session] = None):
+        """Shows a dialog for the given session, or for a new one"""
+        for dialog in self.open_editors():
+            if (
+                session is not None
+                and isinstance(dialog, SessionDialog)
+                and dialog.session is session
+            ):
+                dialog.raise_()
+                dialog.activateWindow()
+                return
+
+        SessionDialog(session=session, parent=self).show()
+
+    def __close_editors(self):
+        for dialog in self.open_editors():
+            dialog.reject()
+
     def __switch_to(self, widget):
         old = self.page_stack.currentWidget()
 
@@ -178,10 +214,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         if not self.__connected:
             return
 
-        for dialog in self.findChildren(QDialog):
-            if isinstance(dialog, (MemberDialog, SessionDialog)):
-                dialog.reject()
-
+        self.__close_editors()
         self.data_manager = DataManager(controller=self.db_controller)
         self.__opened_widgets.clear()
         self.__switch_to(self.main_menu)
@@ -192,6 +225,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             if on_done is not None:
                 on_done()
             return
+
+        # They belong to the database that is being left
+        self.__close_editors()
 
         def check(session):
             return session is not None and has_uncommitted_changes(session)

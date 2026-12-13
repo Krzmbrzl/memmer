@@ -15,8 +15,6 @@ from memmer.gui import (
     MemmerWidget,
     MemberModel,
     SessionModel,
-    MemberDialog,
-    SessionDialog,
     GenericSortFilterProxyModel,
 )
 from memmer.orm import Member, Session
@@ -158,9 +156,7 @@ class OverviewWidget(MemmerWidget, Ui_OverviewWidget):
         member: Optional[Member] = source.member_for(model.mapToSource(index))
 
         if member is not None:
-            dialog = MemberDialog(member=member, parent=self)
-
-            dialog.open()
+            self.parent_mainwindow().edit_member(member)
 
     def __session_activated(self, index: QModelIndex | QPersistentModelIndex):
         model = index.model()
@@ -171,6 +167,4 @@ class OverviewWidget(MemmerWidget, Ui_OverviewWidget):
         session: Optional[Session] = source.session_for(model.mapToSource(index))
 
         if session is not None:
-            dialog = SessionDialog(session=session, parent=self)
-
-            dialog.open()
+            self.parent_mainwindow().edit_session(session)
