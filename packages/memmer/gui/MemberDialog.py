@@ -291,6 +291,10 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
             lambda _: self.__fee_related_data_changed.emit()
         )
 
+        self.honorary_member_checkbox.toggled.connect(
+            lambda _: self.__fee_related_data_changed.emit()
+        )
+
         self.sepa_mandate_checkbox.toggled.connect(self.__sepa_mandate_given)
         self.iban_edit.textChanged.connect(self.__format_iban)
         self.iban_edit.textChanged.connect(self.__deduce_data_from_iban)

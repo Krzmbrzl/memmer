@@ -78,6 +78,17 @@ class TestDialogs(GuiTestCase):
         self.assertEqual(len(self.query(select(Session.name))), 1)
         self.errors.assert_not_called()
 
+    def test_honorary_members_pay_no_base_fee(self):
+        member = self.data.members[0]
+        dialog = MemberDialog(member=member, parent=self.window)
+        self.settle()
+        self.assertEqual(dialog.monthly_fee_edit.value(), 5)
+
+        dialog.honorary_member_checkbox.setChecked(True)
+        self.settle()
+
+        self.assertEqual(dialog.monthly_fee_edit.value(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
