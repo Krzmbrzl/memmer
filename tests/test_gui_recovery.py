@@ -33,6 +33,26 @@ class TestDiscardedChanges(GuiTestCase):
         self.assertEqual(self.query(select(Session.name)), [])
         self.assertEqual(self.data.sessions, [])
 
+    def test_blocking_reads_report_lost_changes_too(self):
+        self.connect()
+        dialog = SessionDialog(parent=self.window)
+        dialog.name_edit.setText("Dance")
+        dialog.save_button.click()
+        self.settle()
+
+        def fail(session):
+            session.add(FixedCost(name="Basic fee (adults)", cost=1))
+            session.flush()
+
+        # As used while building dialogs
+        with self.assertRaises(Exception):
+            self.window.db_controller.run_sync(fail)
+        self.settle()
+
+        self.assertEqual(self.data.sessions, [])
+        self.errors.assert_called_once()
+        self.assertIn("discarded", self.errors.call_args.args[2])
+
 
 if __name__ == "__main__":
     unittest.main()

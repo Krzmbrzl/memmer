@@ -7,7 +7,7 @@ from typing import Any, Callable, Optional, Tuple
 
 from concurrent.futures import Future
 
-from PySide6.QtCore import QObject, Signal, Slot
+from PySide6.QtCore import QObject, QTimer, Signal, Slot
 
 from sqlalchemy.orm import Session
 
@@ -100,8 +100,23 @@ class DatabaseController(QObject):
         correctly (the DB thread owns the session) but blocks the caller, so it
         must not be used for slow operations on the GUI thread. ``fn`` must
         return detached values (plain data or expunged instances), never live
-        ORM objects."""
-        return self.__db.submit(fn).result()
+        ORM objects.
+
+        A failure is raised, but also reported like an unhandled one, as callers
+        have no way to deal with it."""
+        try:
+            return self.__db.submit(fn).result()
+        except Exception as error:
+            # Only once the caller is done: reacting to lost changes closes the
+            # dialog that may be in the middle of being built
+            QTimer.singleShot(0, self, lambda error=error: self.__report(error))
+            raise
+
+    def __report(self, error: Exception) -> None:
+        if isinstance(error, ChangesDiscardedError):
+            self.changes_discarded.emit()
+
+        self.unhandled_error.emit(str(error))
 
     def shutdown(self) -> None:
         self.__db.shutdown(wait=False)
