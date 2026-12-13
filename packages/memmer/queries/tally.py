@@ -12,34 +12,34 @@ import os
 import re
 
 from memmer.generated.pain import (
-    DirectDebitTransactionInformation9,
-    PaymentIdentification1,
+    DirectDebitTransactionInformation32,
+    PaymentIdentification6,
     ActiveOrHistoricCurrencyAndAmount,
-    DirectDebitTransaction6,
-    MandateRelatedInformation6,
+    DirectDebitTransaction12,
+    MandateRelatedInformation16,
     AccountIdentification4Choice,
-    CashAccount16,
-    PartyIdentification32,
-    BranchAndFinancialInstitutionIdentification4,
-    FinancialInstitutionIdentification7,
-    RemittanceInformation5,
-    GroupHeader39,
-    PaymentTypeInformation20,
+    CashAccount40,
+    PartyIdentification272,
+    BranchAndFinancialInstitutionIdentification8,
+    FinancialInstitutionIdentification23,
+    RemittanceInformation22,
+    GroupHeader118,
+    PaymentTypeInformation29,
     ServiceLevel8Choice,
     LocalInstrument2Choice,
-    SequenceType1Code,
-    Party6Choice,
-    PersonIdentification5,
-    GenericPersonIdentification1,
+    SequenceType3Code,
+    Party52Choice,
+    PersonIdentification18,
+    GenericPersonIdentification2,
     GenericFinancialIdentification1,
     PersonIdentificationSchemeName1Choice,
-    PaymentInstructionInformation4,
+    PaymentInstruction45,
     PaymentMethod2Code,
     ChargeBearerType1Code,
-    CustomerDirectDebitInitiationV02,
+    CustomerDirectDebitInitiationV11,
     Document,
 )
-from memmer.generated.pain import __NAMESPACE__
+from memmer.generated.pain.pain_008_001_11 import __NAMESPACE__
 from memmer.orm import Member, Setting, Tally
 from .fees import compute_total_fee, collect_fee_breakdown
 from .fee_summary import format_fee_summary
@@ -100,7 +100,7 @@ def sanitize(string: str) -> str:
 
 def to_sepa_transactions(
     assets: List[Asset],
-) -> Tuple[Decimal, List[DirectDebitTransactionInformation9]]:
+) -> Tuple[Decimal, List[DirectDebitTransactionInformation32]]:
     transactions = []
     total = Decimal(0)
 
@@ -133,13 +133,13 @@ def to_sepa_transactions(
         )
 
         transactions.append(
-            DirectDebitTransactionInformation9(
-                pmt_id=PaymentIdentification1(end_to_end_id=e2e_id),
+            DirectDebitTransactionInformation32(
+                pmt_id=PaymentIdentification6(end_to_end_id=e2e_id),
                 instd_amt=ActiveOrHistoricCurrencyAndAmount(
                     ccy="EUR", value="{:.2f}".format(asset.amount)  # type: ignore
                 ),
-                drct_dbt_tx=DirectDebitTransaction6(
-                    mndt_rltd_inf=MandateRelatedInformation6(
+                drct_dbt_tx=DirectDebitTransaction12(
+                    mndt_rltd_inf=MandateRelatedInformation16(
                         # We reuse the member ID as the SEPA mandate ID
                         mndt_id=str(asset.debitor.id),
                         dt_of_sgntr=XmlDate(
@@ -150,17 +150,17 @@ def to_sepa_transactions(
                         amdmnt_ind=False,
                     )
                 ),
-                dbtr_agt=BranchAndFinancialInstitutionIdentification4(
-                    fin_instn_id=FinancialInstitutionIdentification7(
+                dbtr_agt=BranchAndFinancialInstitutionIdentification8(
+                    fin_instn_id=FinancialInstitutionIdentification23(
                         othr=GenericFinancialIdentification1(id="NOTPROVIDED")
                     )
                 ),
-                dbtr=PartyIdentification32(nm=account_owner),
-                dbtr_acct=CashAccount16(
+                dbtr=PartyIdentification272(nm=account_owner),
+                dbtr_acct=CashAccount40(
                     id=AccountIdentification4Choice(iban=asset.debitor.iban)
                 ),
-                ultmt_dbtr=PartyIdentification32(nm=member_name),
-                rmt_inf=RemittanceInformation5(ustrd=[sanitize(asset.purpose)[:140]]),
+                ultmt_dbtr=PartyIdentification272(nm=member_name),
+                rmt_inf=RemittanceInformation22(ustrd=[sanitize(asset.purpose)[:140]]),
             )
         )
 
@@ -279,7 +279,7 @@ def create_sepa_payment_initiation_message_object(
 
     total_sum, transactions = to_sepa_transactions(assets=assets)
 
-    group_header = GroupHeader39(
+    group_header = GroupHeader118(
         msg_id=msg_id,
         cre_dt_tm=XmlDateTime(
             year=now.year,
@@ -293,26 +293,26 @@ def create_sepa_payment_initiation_message_object(
         ),
         nb_of_txs=str(len(transactions)),
         ctrl_sum="{:.2f}".format(total_sum),  # type: ignore
-        initg_pty=PartyIdentification32(nm=sanitize(creditor_info.name)),
+        initg_pty=PartyIdentification272(nm=sanitize(creditor_info.name)),
     )
 
-    payment_type = PaymentTypeInformation20(
-        svc_lvl=ServiceLevel8Choice(cd="SEPA"),
+    payment_type = PaymentTypeInformation29(
+        svc_lvl=[ServiceLevel8Choice(cd="SEPA")],
         lcl_instrm=LocalInstrument2Choice(cd="CORE"),
-        seq_tp=SequenceType1Code.RCUR,
+        seq_tp=SequenceType3Code.RCUR,
     )
-    creditor = PartyIdentification32(nm=sanitize(creditor_info.name))
-    creditor_account = CashAccount16(
+    creditor = PartyIdentification272(nm=sanitize(creditor_info.name))
+    creditor_account = CashAccount40(
         id=AccountIdentification4Choice(iban=creditor_info.iban)
     )
-    creditor_agent = BranchAndFinancialInstitutionIdentification4(
-        fin_instn_id=FinancialInstitutionIdentification7(bic=creditor_info.bic)
+    creditor_agent = BranchAndFinancialInstitutionIdentification8(
+        fin_instn_id=FinancialInstitutionIdentification23(bicfi=creditor_info.bic)
     )
-    creditor_scheme_id = PartyIdentification32(
-        id=Party6Choice(
-            prvt_id=PersonIdentification5(
+    creditor_scheme_id = PartyIdentification272(
+        id=Party52Choice(
+            prvt_id=PersonIdentification18(
                 othr=[
-                    GenericPersonIdentification1(
+                    GenericPersonIdentification2(
                         id=creditor_info.identification,
                         schme_nm=PersonIdentificationSchemeName1Choice(prtry="SEPA"),
                     )
@@ -321,7 +321,7 @@ def create_sepa_payment_initiation_message_object(
         )
     )
 
-    payment_information = PaymentInstructionInformation4(
+    payment_information = PaymentInstruction45(
         pmt_inf_id=msg_id,
         pmt_mtd=PaymentMethod2Code.DD,
         btch_bookg=True,
@@ -341,7 +341,7 @@ def create_sepa_payment_initiation_message_object(
         drct_dbt_tx_inf=transactions,
     )
 
-    init = CustomerDirectDebitInitiationV02(
+    init = CustomerDirectDebitInitiationV11(
         grp_hdr=group_header,
         pmt_inf=[payment_information],
     )
@@ -352,7 +352,7 @@ def create_sepa_payment_initiation_message_object(
 def serialize_sepa_message(doc: Document) -> str:
     namespace = __NAMESPACE__
     config = SerializerConfig(
-        pretty_print=True, schema_location=namespace + " pain.008.001.02.xsd"
+        pretty_print=True, schema_location=namespace + " pain.008.001.11.xsd"
     )
     serializer = XmlSerializer(config=config)
     return serializer.render(doc, ns_map={None: namespace})
