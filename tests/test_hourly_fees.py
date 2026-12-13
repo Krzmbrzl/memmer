@@ -13,7 +13,7 @@ from memmer import BasicFeeAdultsKey, BasicFeeYouthsKey, HourlyFeeKey
 from memmer.orm import Base, FixedCost, Gender, Member, Session
 from memmer.queries import (
     compute_monthly_fee,
-    default_discount_rules,
+    legacy_discount_rules,
     get_session_fee,
     make_relation,
 )
@@ -52,7 +52,7 @@ class TestHourlyFeesSQLite(DatabaseTestCase):
                 FixedCost(name=HourlyFeeKey, cost=Decimal("10")),
             ]
         )
-        self.session.add_all(default_discount_rules())
+        self.session.add_all(legacy_discount_rules())
         self.adult = _member("Adult", 1990)
         self.session.add(self.adult)
         self.session.commit()

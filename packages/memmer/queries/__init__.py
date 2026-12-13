@@ -11,7 +11,7 @@ from .discounts import (
     Rule,
     load_rules,
     save_rules,
-    default_discount_rules,
+    legacy_discount_rules,
     get_assigned_rule_ids,
     parse_percentages,
     format_percentages,

@@ -53,7 +53,7 @@ def _rule(name, group, rank_by, percentages, **kwargs):
 
 # The discounts that used to be built into memmer
 _FAMILY = dict(min_children=2, min_adults=2, ranked_adults=2)
-_DEFAULT_RULES = [
+_LEGACY_RULES = [
     _rule("Further sessions", "Sessions", "Sessions", "100,75,0", base_fee=False),
     _rule(
         "Sibling discount",
@@ -123,11 +123,27 @@ def upgrade() -> None:
         ),
     )
 
-    op.bulk_insert(rules, _DEFAULT_RULES)
+    # Clubs that already use the database keep their fees. New databases start
+    # without any discounts.
+    if _database_in_use():
+        op.bulk_insert(rules, _LEGACY_RULES)
+
+
+def _database_in_use() -> bool:
+    fixed_costs = sa.table("fixedcosts", sa.column("name", sa.String))
+    members = sa.table("members", sa.column("id", sa.Integer))
+    queries = (
+        # An earlier migration adds the hourly fee to new databases, too
+        sa.select(fixed_costs.c.name).where(fixed_costs.c.name != "Hourly fee"),
+        sa.select(members.c.id),
+    )
+
+    bind = op.get_bind()
+    return any(bind.execute(query.limit(1)).first() is not None for query in queries)
 
 
 def downgrade() -> None:
-    # Older versions have the default discounts built in
+    # Older versions have these discounts built in
     op.drop_table("member_discounts")
     op.drop_table("discount_rules")
     _rank_by().drop(op.get_bind(), checkfirst=True)

@@ -31,6 +31,15 @@ class TestDialogs(GuiTestCase):
         session.add(new_member("Ada"))
         student = Rule("Student", parse_percentages("50"), assigned_only=True)
         session.add(student.to_row())
+        honorary = Rule(
+            "Honorary",
+            parse_percentages("0"),
+            group_name="Honorary",
+            fixed_sessions=False,
+            hourly_sessions=False,
+            honorary=True,
+        )
+        session.add(honorary.to_row())
 
     def setUp(self):
         super().setUp()

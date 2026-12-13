@@ -210,8 +210,9 @@ def get_assigned_rule_ids(session: Session, member_id: Optional[int]) -> FrozenS
     )
 
 
-def default_discount_rules() -> List[DiscountRule]:
-    """The rules a new database starts with (as the migrations create them)"""
+def legacy_discount_rules() -> List[DiscountRule]:
+    """The discounts that used to be built into memmer, which the migrations turn
+    into rules for databases already in use"""
 
     def percentages(*values: int) -> Tuple[Decimal, ...]:
         return tuple(Decimal(x) for x in values)

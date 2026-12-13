@@ -22,7 +22,7 @@ from memmer.orm import (
     Session,
     Trainer,
 )
-from memmer.queries import Rule, default_discount_rules, load_rules
+from memmer.queries import Rule, legacy_discount_rules, load_rules
 from memmer.utils.schema import downgrade_schema, upgrade_schema
 
 from tests.db_backends import DatabaseTestCase
@@ -120,15 +120,36 @@ class TestMigrationsSQLite(DatabaseTestCase):
             session.add(hourly)
             session.commit()
 
-    def test_upgrade_adds_default_discount_rules(self):
-        upgrade_schema(self.engine)
-
+    def assert_has_legacy_discounts(self):
         with DBSession(self.engine) as session:
             stored = [{**vars(rule), "id": None} for rule in load_rules(session)]
 
         self.assertEqual(
-            stored, [vars(Rule.from_row(row)) for row in default_discount_rules()]
+            stored, [vars(Rule.from_row(row)) for row in legacy_discount_rules()]
         )
+
+    def test_new_database_has_no_discounts(self):
+        upgrade_schema(self.engine)
+
+        with DBSession(self.engine) as session:
+            self.assertEqual(load_rules(session), [])
+
+    def test_database_with_members_keeps_its_discounts(self):
+        self.create_pre_migration_database()
+
+        upgrade_schema(self.engine)
+
+        self.assert_has_legacy_discounts()
+
+    def test_database_with_fees_keeps_its_discounts(self):
+        upgrade_schema(self.engine, "0002")
+        with DBSession(self.engine) as session:
+            session.add(FixedCost(name="Basic fee (adults)", cost=Decimal(5)))
+            session.commit()
+
+        upgrade_schema(self.engine)
+
+        self.assert_has_legacy_discounts()
 
     def test_upgrade_adds_hourly_rate(self):
         self.create_pre_migration_database()

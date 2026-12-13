@@ -34,7 +34,7 @@ from memmer.queries import (
     get_fixed_cost,
     compute_monthly_fee,
     compute_total_fee,
-    default_discount_rules,
+    legacy_discount_rules,
     collect_fee_breakdown,
 )
 from memmer import (
@@ -155,7 +155,7 @@ class TestOperations(unittest.TestCase):
                 FixedCost(name=BasicFeeTrainersKey, cost=1),
             ]
             session.add_all(fixed_costs)
-            session.add_all(default_discount_rules())
+            session.add_all(legacy_discount_rules())
 
             session.commit()
 

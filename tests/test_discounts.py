@@ -25,7 +25,7 @@ from memmer.orm import (
 from memmer.queries import (
     Rule,
     compute_monthly_fee,
-    default_discount_rules,
+    legacy_discount_rules,
     evaluate_monthly_fee,
     format_fee_summary,
     collect_fee_breakdown,
@@ -230,7 +230,7 @@ class TestDiscountsSQLite(DatabaseTestCase):
         )
 
     def test_adult_takes_the_rank_above_a_child_with_the_same_fee(self):
-        self.db.add_all(default_discount_rules())
+        self.db.add_all(legacy_discount_rules())
         second = self.add_member("Second", 1990)
         family = [self.member, second]
         family += [self.add_member(name, 2020) for name in ("X", "Y", "Z")]

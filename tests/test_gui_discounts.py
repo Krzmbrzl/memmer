@@ -13,7 +13,7 @@ from sqlalchemy import select
 
 from memmer.gui import DiscountRuleDialog, DiscountRulesDialog
 from memmer.orm import DiscountRule, MemberDiscount, RankBy
-from memmer.queries import Rule, default_discount_rules, parse_percentages
+from memmer.queries import Rule, legacy_discount_rules, parse_percentages
 
 from tests.gui_case import GuiTestCase, new_member
 
@@ -69,7 +69,7 @@ class TestDiscountDialogs(GuiTestCase):
         self.errors.assert_not_called()
 
     def test_editor_keeps_all_values(self):
-        for row in default_discount_rules():
+        for row in legacy_discount_rules():
             rule = Rule.from_row(row)
             editor = DiscountRuleDialog(rule, [], [], parent=self.dialog)
             result = editor.rule()
