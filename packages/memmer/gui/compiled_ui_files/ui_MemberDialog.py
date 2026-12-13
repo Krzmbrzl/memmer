@@ -18,9 +18,10 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox,
     QDateEdit, QDialog, QDoubleSpinBox, QFormLayout,
     QGridLayout, QGroupBox, QHBoxLayout, QHeaderView,
-    QLabel, QLineEdit, QPushButton, QScrollArea,
-    QSizePolicy, QSpacerItem, QStackedWidget, QTabWidget,
-    QTableView, QVBoxLayout, QWidget)
+    QLabel, QLineEdit, QListWidget, QListWidgetItem,
+    QPushButton, QScrollArea, QSizePolicy, QSpacerItem,
+    QStackedWidget, QTabWidget, QTableView, QVBoxLayout,
+    QWidget)
 
 from ..FilterWidget import FilterWidget
 
@@ -441,6 +442,19 @@ class Ui_MemberDialog(object):
 
         self.verticalLayout_4.addWidget(self.fee_group)
 
+        self.discounts_group = QGroupBox(self.payment_tab)
+        self.discounts_group.setObjectName(u"discounts_group")
+        self.discounts_layout = QVBoxLayout(self.discounts_group)
+        self.discounts_layout.setObjectName(u"discounts_layout")
+        self.discounts_list = QListWidget(self.discounts_group)
+        self.discounts_list.setObjectName(u"discounts_list")
+        self.discounts_list.setMaximumSize(QSize(16777215, 110))
+
+        self.discounts_layout.addWidget(self.discounts_list)
+
+
+        self.verticalLayout_4.addWidget(self.discounts_group)
+
         self.verticalSpacer_2 = QSpacerItem(20, 116, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
 
         self.verticalLayout_4.addItem(self.verticalSpacer_2)
@@ -623,6 +637,7 @@ class Ui_MemberDialog(object):
         self.monthly_fee_overwrite_checkbox.setText(QCoreApplication.translate("MemberDialog", u"Overwrite", None))
         self.monthly_fee_edit.setSuffix(QCoreApplication.translate("MemberDialog", u"\u20ac", None))
         self.one_time_fees_label.setText(QCoreApplication.translate("MemberDialog", u"One-time fees", None))
+        self.discounts_group.setTitle(QCoreApplication.translate("MemberDialog", u"Discounts", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.payment_tab), QCoreApplication.translate("MemberDialog", u"Payment", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.sessions_tab), QCoreApplication.translate("MemberDialog", u"Sessions", None))
         self.relatives_group.setTitle(QCoreApplication.translate("MemberDialog", u"Relatives", None))

@@ -5,11 +5,12 @@
 
 import unittest
 
-from PySide6.QtCore import QDate
+from PySide6.QtCore import QDate, Qt
 from sqlalchemy import select
 
 from memmer.gui import MemberDialog, SessionDialog
-from memmer.orm import Member, Session
+from memmer.orm import DiscountRule, Member, MemberDiscount, Session
+from memmer.queries import Rule, parse_percentages
 
 from tests.gui_case import GuiTestCase, new_member
 
@@ -28,6 +29,8 @@ def _fill(dialog: MemberDialog):
 class TestDialogs(GuiTestCase):
     def populate(self, session):
         session.add(new_member("Ada"))
+        student = Rule("Student", parse_percentages("50"), assigned_only=True)
+        session.add(student.to_row())
 
     def setUp(self):
         super().setUp()
@@ -112,6 +115,42 @@ class TestDialogs(GuiTestCase):
         self.settle()
 
         self.assertEqual(dialog.monthly_fee_edit.value(), 0)
+
+    def test_assigned_discounts(self):
+        member = self.data.members[0]
+        dialog = MemberDialog(member=member, parent=self.window)
+        self.settle()
+        item = dialog.discounts_list.item(0)
+        self.assertEqual(item.text(), "Student")
+
+        item.setCheckState(Qt.CheckState.Checked)
+        self.settle()
+        self.assertEqual(dialog.monthly_fee_edit.value(), 2.5)
+
+        dialog.save_button.click()
+        self.settle()
+        self.assertEqual(len(self.query(select(MemberDiscount.rule_id))), 1)
+
+        dialog = MemberDialog(member=member, parent=self.window)
+        self.settle()
+        item = dialog.discounts_list.item(0)
+        self.assertEqual(item.checkState(), Qt.CheckState.Checked)
+
+        item.setCheckState(Qt.CheckState.Unchecked)
+        dialog.save_button.click()
+        self.settle()
+        self.assertEqual(self.query(select(MemberDiscount.rule_id)), [])
+
+    def test_new_member_with_discount(self):
+        dialog = MemberDialog(parent=self.window)
+        _fill(dialog)
+        dialog.discounts_list.item(0).setCheckState(Qt.CheckState.Checked)
+
+        dialog.save_button.click()
+        self.settle()
+
+        self.assertEqual(len(self.query(select(MemberDiscount.rule_id))), 1)
+        self.errors.assert_not_called()
 
 
 if __name__ == "__main__":

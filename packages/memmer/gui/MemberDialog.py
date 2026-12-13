@@ -10,7 +10,13 @@ from datetime import datetime, date
 from decimal import Decimal
 import re
 
-from PySide6.QtWidgets import QHeaderView, QMessageBox, QLineEdit, QDateEdit
+from PySide6.QtWidgets import (
+    QDateEdit,
+    QHeaderView,
+    QLineEdit,
+    QListWidgetItem,
+    QMessageBox,
+)
 from PySide6.QtGui import QRegularExpressionValidator
 from PySide6.QtCore import (
     QDate,
@@ -39,7 +45,16 @@ from memmer.gui import (
     warning,
 )
 from memmer import AdmissionFeeKey
-from memmer.orm import Member, Session, FixedCost, Gender, OneTimeFee, FeeOverride
+from memmer.orm import (
+    Member,
+    Session,
+    FixedCost,
+    Gender,
+    OneTimeFee,
+    FeeOverride,
+    DiscountRule,
+    MemberDiscount,
+)
 from memmer.utils import (
     atomic,
     nominal_year_diff,
@@ -74,6 +89,25 @@ default_date = QDate(1870, 1, 1)
 
 def _regex_validator(pattern: str, parent) -> QRegularExpressionValidator:
     return QRegularExpressionValidator(QRegularExpression(pattern), parent)
+
+
+def _assign_discounts(
+    session, member_id: int, loaded: set[int], chosen: set[int]
+) -> None:
+    stored = {
+        assignment.rule_id: assignment
+        for assignment in session.scalars(
+            select(MemberDiscount).where(MemberDiscount.member_id == member_id)
+        )
+    }
+    wanted = merge_selection(set(stored), loaded, chosen)
+    # A rule may have been deleted while the dialog was open
+    wanted &= set(session.scalars(select(DiscountRule.id)))
+
+    for rule_id in wanted - set(stored):
+        session.add(MemberDiscount(member_id=member_id, rule_id=rule_id))
+    for rule_id in set(stored) - wanted:
+        session.delete(stored[rule_id])
 
 
 def _stored(db, entity, ids):
@@ -133,6 +167,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
         self.__initial_relative_ids: set[int] = set()
         self.__initial_session_ids: set[int] = set()
         self.__initial_fee_override: Optional[Decimal] = None
+        self.__initial_discount_ids: set[int] = set()
 
         self.__create_models()
 
@@ -314,6 +349,10 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
         self.iban_edit.textChanged.connect(self.__deduce_data_from_iban)
         self.monthly_fee_overwrite_checkbox.toggled.connect(
             self.__fee_overwrite_toggled
+        )
+
+        self.discounts_list.itemChanged.connect(
+            lambda _: self.__fee_related_data_changed.emit()
         )
 
         # Toggling a session participation changes the base fee
@@ -662,6 +701,8 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
         self.exit_date_edit.setDate(default_date)
         self.sepa_mandate_date_edit.setDate(default_date)
 
+        self.__load_discounts()
+
         if self.member is None:
             self.delete_button.setEnabled(False)
             self.save_button.setText(self.tr("Create"))
@@ -683,6 +724,45 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                 model.add_fee(reason=self.tr("Admission fee"), amount=admission_fee)
         else:
             self.load(self.member)
+
+    def __load_discounts(self):
+        """Offers the discounts that have to be assigned to a member"""
+        member_id = self.member.id if self.member else None
+
+        def fetch(session):
+            rules = session.execute(
+                select(DiscountRule.id, DiscountRule.name)
+                .where(DiscountRule.assigned_only)
+                .order_by(DiscountRule.name)
+            )
+            return (
+                [(rule_id, name) for rule_id, name in rules],
+                get_assigned_rule_ids(session, member_id),
+            )
+
+        rules, assigned = self.db().run_sync(fetch)
+
+        for rule_id, name in rules:
+            item = QListWidgetItem(name, self.discounts_list)
+            item.setData(Qt.ItemDataRole.UserRole, rule_id)
+            item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsUserCheckable)
+            checked = rule_id in assigned
+            item.setCheckState(
+                Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked
+            )
+
+        self.__initial_discount_ids = self.__chosen_discount_ids()
+        self.discounts_group.setVisible(len(rules) > 0)
+
+    def __chosen_discount_ids(self) -> set[int]:
+        items = [
+            self.discounts_list.item(row) for row in range(self.discounts_list.count())
+        ]
+        return {
+            item.data(Qt.ItemDataRole.UserRole)
+            for item in items
+            if item.checkState() == Qt.CheckState.Checked
+        }
 
     def load(self, member: Member):
         # General
@@ -813,6 +893,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
             else None
         )
         is_honorary = self.honorary_member_checkbox.isChecked()
+        discount_ids = self.__chosen_discount_ids()
 
         participation_model = self.sessions_table.model()
         assert isinstance(participation_model, SessionParticipationModel)
@@ -869,7 +950,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                 member=dummy,
                 target_date=target_date,
                 member_id=member_id,
-                assigned_rule_ids=get_assigned_rule_ids(session, member_id),
+                assigned_rule_ids=discount_ids,
             )
             return (result.gross, result.total)
 
@@ -1197,6 +1278,8 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
         current = self.member
         relatives_changed = set(relative_ids) != self.__initial_relative_ids
         fee_override_changed = fee_override != self.__initial_fee_override
+        discount_ids = self.__chosen_discount_ids()
+        discounts_changed = discount_ids != self.__initial_discount_ids
         if created_member or current is None:
             scalars_changed = True
             participations_changed = True
@@ -1217,6 +1300,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
             created_member
             or scalars_changed
             or fee_override_changed
+            or discounts_changed
             or relatives_changed
             or participations_changed
             or one_time_fees_changed
@@ -1268,6 +1352,14 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                             existing_override.amount = fee_override
                     elif existing_override is not None:
                         session.delete(existing_override)
+
+                if discounts_changed:
+                    _assign_discounts(
+                        session,
+                        member.id,
+                        self.__initial_discount_ids,
+                        discount_ids,
+                    )
 
                 if relatives_changed:
                     ids = merge_selection(
