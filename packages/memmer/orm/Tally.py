@@ -7,10 +7,12 @@ from decimal import Decimal
 import datetime
 import zlib
 
+from sqlalchemy import LargeBinary
+from sqlalchemy.dialects.mysql import MEDIUMBLOB
 from sqlalchemy.orm import Mapped
 from sqlalchemy.orm import mapped_column
 
-from .Base import Base
+from .Base import Base, MYSQL_DIALECTS
 
 
 class Tally(Base):
@@ -20,7 +22,10 @@ class Tally(Base):
     creation_time: Mapped[datetime.datetime]
     collection_date: Mapped[datetime.date]
     total_amount: Mapped[Decimal]
-    compressed_contents: Mapped[bytes]
+    # MySQL's BLOB ends at 64 KiB
+    compressed_contents: Mapped[bytes] = mapped_column(
+        LargeBinary().with_variant(MEDIUMBLOB(), *MYSQL_DIALECTS)
+    )
 
     @property
     def contents(self) -> str:

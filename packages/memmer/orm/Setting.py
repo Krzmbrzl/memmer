@@ -3,17 +3,19 @@
 # LICENSE file at the root of the source tree or at
 # <https://github.com/Krzmbrzl/memmer/blob/main/LICENSE>.
 
+from sqlalchemy import String, Text
 from sqlalchemy.orm import Mapped
 from sqlalchemy.orm import mapped_column
 
-from .Base import Base
+from .Base import Base, MYSQL_DIALECTS
 
 
 class Setting(Base):
     __tablename__ = "settings"
 
     name: Mapped[str] = mapped_column(primary_key=True)
-    value: Mapped[str]
+    # May hold long JSON documents
+    value: Mapped[str] = mapped_column(String().with_variant(Text(), *MYSQL_DIALECTS))
 
     TALLY_E2E_ID_TEMPLATE = "tally_end_to_end_template"
     TALLY_PURPOSE = "tally_purpose"
