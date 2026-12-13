@@ -14,6 +14,11 @@ from memmer.gui import MemmerWidget, FormValidator, Issue, error, TallyResultDia
 from memmer.queries import create_tally, TallyResult
 from memmer.member_text import MemberTranslator
 from memmer.utils import has_uncommitted_changes
+from memmer.utils.time import (
+    min_collection_date,
+    suggested_collection_month,
+    collection_date_for,
+)
 
 import datetime
 import os
@@ -21,7 +26,7 @@ import time
 
 
 def _min_collection_date() -> datetime.date:
-    return (datetime.datetime.now() + datetime.timedelta(days=2)).date()
+    return min_collection_date(datetime.date.today())
 
 
 def _to_qdate(date: datetime.date) -> QDate:
@@ -96,25 +101,10 @@ class TallyWidget(MemmerWidget, Ui_TallyWidget):
         self.progress_updated.connect(self.__on_progress)
 
     def __init_state(self):
-        day_threshold = 20
+        year, month = suggested_collection_month(datetime.date.today())
 
-        now = datetime.datetime.now()
-
-        if now.month == 12 and now.day > day_threshold:
-            # Select upcoming year
-            self.year_spinner.setValue(now.year + 1)
-        else:
-            # Select current year
-            self.year_spinner.setValue(now.year)
-
-        assert now.month > 0
-        month_idx = now.month - 1
-        if now.day > day_threshold:
-            # Select upcoming month
-            self.month_combo.setCurrentIndex((month_idx + 1) % 12)
-        else:
-            # Select current month
-            self.month_combo.setCurrentIndex(month_idx)
+        self.year_spinner.setValue(year)
+        self.month_combo.setCurrentIndex(month - 1)
 
     def opened(self, first_time: bool):
         # The app may have been running for days
@@ -132,20 +122,9 @@ class TallyWidget(MemmerWidget, Ui_TallyWidget):
         assert selected_month >= 1
         assert selected_month <= 12
 
-        min_collection_date = _min_collection_date()
-
-        selected_date = datetime.date(year=selected_year, month=selected_month, day=1)
-
-        # Collection date must be later or equal to min_collection_date
-        collection_date = max(min_collection_date, selected_date)
-
-        # Collection date can't be a Saturday or Sunday
-        day_offset = 0
-        if collection_date.weekday() >= 5:
-            day_offset = 7 - collection_date.weekday()
-            assert day_offset > 0
-
-        collection_date += datetime.timedelta(days=day_offset)
+        collection_date = collection_date_for(
+            selected_year, selected_month, datetime.date.today()
+        )
 
         self.collection_date_input.setDate(_to_qdate(collection_date))
 

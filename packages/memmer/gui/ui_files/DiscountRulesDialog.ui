@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>900</width>
-    <height>600</height>
+    <width>950</width>
+    <height>750</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -92,6 +92,98 @@
       </spacer>
      </item>
     </layout>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="preview_group">
+     <property name="title">
+      <string>Effect of the changes</string>
+     </property>
+     <layout class="QVBoxLayout" name="preview_layout">
+      <item>
+       <layout class="QHBoxLayout" name="date_layout">
+        <item>
+         <widget class="QLabel" name="date_label">
+          <property name="text">
+           <string>Collection date</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QDateEdit" name="date_edit">
+          <property name="calendarPopup">
+           <bool>true</bool>
+          </property>
+          <property name="displayFormat">
+           <string>dd.MM.yyyy</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="date_spacer">
+          <property name="orientation">
+           <enum>Qt::Orientation::Horizontal</enum>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <widget class="QLabel" name="summary_label">
+        <property name="text">
+         <string/>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QTreeWidget" name="changes_tree">
+        <property name="rootIsDecorated">
+         <bool>false</bool>
+        </property>
+        <attribute name="headerStretchLastSection">
+         <bool>false</bool>
+        </attribute>
+        <column>
+         <property name="text">
+          <string>Member</string>
+         </property>
+        </column>
+        <column>
+         <property name="text">
+          <string>Fee before</string>
+         </property>
+        </column>
+        <column>
+         <property name="text">
+          <string>Fee after</string>
+         </property>
+        </column>
+        <column>
+         <property name="text">
+          <string>Difference</string>
+         </property>
+        </column>
+        <column>
+         <property name="text">
+          <string>Discounts before</string>
+         </property>
+        </column>
+        <column>
+         <property name="text">
+          <string>Discounts after</string>
+         </property>
+        </column>
+        <column>
+         <property name="text">
+          <string>In the collection</string>
+         </property>
+        </column>
+       </widget>
+      </item>
+     </layout>
+    </widget>
    </item>
    <item>
     <layout class="QHBoxLayout" name="button_layout">

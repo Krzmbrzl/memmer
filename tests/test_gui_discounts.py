@@ -165,6 +165,23 @@ class TestDiscountDialogs(GuiTestCase):
         self.assertNotIn("Student", self.names())
         self.assertEqual(self.query(select(MemberDiscount.rule_id)), [])
 
+    def test_preview_follows_the_draft(self):
+        self.settle()
+        self.assertEqual(self.dialog.changes_tree.topLevelItemCount(), 0)
+
+        self.select("Student")
+        self.dialog.remove_button.click()
+        self.settle()
+
+        tree = self.dialog.changes_tree
+        self.assertEqual(tree.topLevelItemCount(), 1)
+        item = tree.topLevelItem(0)
+        self.assertEqual(
+            [item.text(column) for column in range(5)],
+            ["Test, Ada", "2.50€", "5.00€", "+2.50€", "Student"],
+        )
+        self.assertIn("1 pay more", self.dialog.summary_label.text())
+
     def test_cancel_discards(self):
         before = self.names()
         self.select("Student")

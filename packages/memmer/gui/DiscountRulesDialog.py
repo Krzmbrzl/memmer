@@ -7,17 +7,29 @@ from .compiled_ui_files.ui_DiscountRulesDialog import Ui_DiscountRulesDialog
 
 from typing import Callable, List, Optional
 
+import datetime
 from dataclasses import replace
 from decimal import Decimal
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QDate
 from PySide6.QtWidgets import QHeaderView, QMessageBox, QTreeWidgetItem
 from sqlalchemy import func, select
 
 from memmer.gui import MemmerDialog, DiscountRuleDialog
 from memmer.orm import MemberDiscount, RankBy
-from memmer.queries import Rule, load_rules, save_rules
+from memmer.queries import (
+    FeePreview,
+    Rule,
+    load_rules,
+    preview_rule_changes,
+    save_rules,
+)
 from memmer.utils import atomic
+from memmer.utils.time import (
+    collection_date_for,
+    min_collection_date,
+    suggested_collection_month,
+)
 
 
 class DiscountRulesDialog(MemmerDialog, Ui_DiscountRulesDialog):
@@ -41,6 +53,7 @@ class DiscountRulesDialog(MemmerDialog, Ui_DiscountRulesDialog):
         self.save_button.clicked.connect(self.__save_triggered)
         self.rules_tree.itemActivated.connect(lambda *_: self.__edit_triggered())
         self.rules_tree.itemSelectionChanged.connect(self.__selection_changed)
+        self.date_edit.dateChanged.connect(lambda _: self.__update_preview())
 
     def __init_state(self):
         def load(sql_session):
@@ -50,7 +63,24 @@ class DiscountRulesDialog(MemmerDialog, Ui_DiscountRulesDialog):
         self.__stored: List[Rule] = self.db().run_sync(load)
         self.__draft: List[Rule] = list(self.__stored)
 
+        # Counts the previews requested, to recognize outdated results
+        self.__preview_request = 0
+
+        today = datetime.date.today()
+        year, month = suggested_collection_month(today)
+        self.date_edit.blockSignals(True)
+        earliest = min_collection_date(today)
+        suggested = collection_date_for(year, month, today)
+        self.date_edit.setMinimumDate(
+            QDate(earliest.year, earliest.month, earliest.day)
+        )
+        self.date_edit.setDate(QDate(suggested.year, suggested.month, suggested.day))
+        self.date_edit.blockSignals(False)
+
         self.rules_tree.header().setSectionResizeMode(
+            QHeaderView.ResizeMode.ResizeToContents
+        )
+        self.changes_tree.header().setSectionResizeMode(
             QHeaderView.ResizeMode.ResizeToContents
         )
 
@@ -81,6 +111,88 @@ class DiscountRulesDialog(MemmerDialog, Ui_DiscountRulesDialog):
                 self.rules_tree.setCurrentItem(item)
 
         self.__selection_changed()
+        self.__update_preview()
+
+    def __update_preview(self):
+        """Shows what saving the draft would change"""
+        self.__preview_request += 1
+        request = self.__preview_request
+
+        stored, draft = self.__stored, self.draft()
+        collection_date = self.date_edit.date().toPython()
+        assert isinstance(collection_date, datetime.date)
+
+        self.summary_label.setText(self.tr("Calculating…"))
+        self.changes_tree.clear()
+
+        def compute(sql_session):
+            assert sql_session is not None
+            return preview_rule_changes(sql_session, stored, draft, collection_date)
+
+        def on_success(preview: FeePreview):
+            if request == self.__preview_request:
+                self.__show_preview(preview)
+
+        def on_error(failure):
+            if request == self.__preview_request:
+                self.summary_label.setText(
+                    self.tr("The fees can't be calculated: {error}").format(
+                        error=failure
+                    )
+                )
+
+        self.db().submit(compute, on_success=on_success, on_error=on_error)
+
+    def __show_preview(self, preview: FeePreview):
+        def money(amount: Decimal) -> str:
+            return "{:.2f}€".format(amount)
+
+        def change(amount: Decimal) -> str:
+            return "{:+.2f}€".format(amount)
+
+        lines = [
+            self.tr(
+                "Collection total without one-time fees: "
+                "{before} → {after} ({difference})"
+            ).format(
+                before=money(preview.total_before),
+                after=money(preview.total_after),
+                difference=change(preview.difference),
+            ),
+            self.tr(
+                "Members affected: {count} ({more} pay more, {less} pay less)"
+            ).format(
+                count=len(preview.changes),
+                more=preview.paying_more,
+                less=preview.paying_less,
+            ),
+        ]
+        if any(rule.id is None and rule.assigned_only for rule in self.__draft):
+            lines.append(
+                self.tr(
+                    "New discounts that have to be assigned have no effect until "
+                    "you assign them to members after saving."
+                )
+            )
+        self.summary_label.setText("\n".join(lines))
+
+        for current in preview.changes:
+            QTreeWidgetItem(
+                self.changes_tree,
+                [
+                    current.name,
+                    money(current.before),
+                    money(current.after),
+                    change(current.difference),
+                    ", ".join(current.rules_before),
+                    ", ".join(current.rules_after),
+                    (
+                        self.tr("Yes")
+                        if current.collected
+                        else self.tr("No (no SEPA mandate)")
+                    ),
+                ],
+            )
 
     def __index_of(self, rule: Rule) -> int:
         return next(i for i, current in enumerate(self.__draft) if current is rule)
