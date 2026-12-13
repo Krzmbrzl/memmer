@@ -100,6 +100,9 @@ class DatabaseThread:
                 else:
                     session.rollback()
                 session.close()
+                if isinstance(session, Session):
+                    # Closing only returns the connection to the engine's pool
+                    session.get_bind().engine.dispose()
             if self.__tunnel is not None:
                 self.__tunnel.stop()
             self.__session = None
