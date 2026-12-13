@@ -375,10 +375,12 @@ class ConnectWidget(MemmerWidget, Ui_ConnectWidget):
             return connect(params=params, enable_sql_echo=False)
 
         def on_success(_):
+            self.connect_button.setEnabled(True)
             self.connection_verified.emit(params)
             self.connected.emit()
 
         def on_error(err):
+            self.connect_button.setEnabled(True)
             if isinstance(err, DBSchemaError):
                 # Needed to upgrade the database
                 self.connection_verified.emit(params)
@@ -393,4 +395,6 @@ class ConnectWidget(MemmerWidget, Ui_ConnectWidget):
                 buttons=QMessageBox.StandardButton.Ok,
             )
 
+        # A second attempt would replace the first connection without closing it
+        self.connect_button.setEnabled(False)
         self.db().establish(connector, on_success=on_success, on_error=on_error)
