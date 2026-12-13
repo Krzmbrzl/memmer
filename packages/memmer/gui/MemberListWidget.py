@@ -125,6 +125,9 @@ class MemberListWidget(MemmerWidget, Ui_MemberListWidget):
         self.back_button.clicked.connect(self.main_menu_requested.emit)
         self.create_button.clicked.connect(self.__create)
 
+        self.included_table.activated.connect(self.__included_activated)
+        self.available_table.activated.connect(self.__available_activated)
+
         self.selection_combo.currentIndexChanged.connect(self.__apply_selection)
         self.as_of_input.dateChanged.connect(self.__apply_selection)
 
@@ -288,9 +291,6 @@ class MemberListWidget(MemmerWidget, Ui_MemberListWidget):
 
         included_model.rowsInserted.connect(self.__member_counts_changed)
         included_model.rowsRemoved.connect(self.__member_counts_changed)
-        self.included_table.activated.connect(self.__included_activated)
-        self.available_table.activated.connect(self.__available_activated)
-
         self.__member_counts_changed()
         if self.__built:
             self.validator.revalidate()
