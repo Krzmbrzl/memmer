@@ -82,3 +82,17 @@ alembic upgrade head
 
 This upgrades the database that memmer's configuration file points to, which is the one that the GUI has been connected to last. See
 [here](packages/memmer/migrations/README) for details.
+
+
+## Updating used PAIN message specification
+
+You can find up-to-date PAIN message specifications (XSD) at https://www.iso20022.org. You might have to go into their archive to find the message
+version you are looking for.
+
+Once you have downloaded it into the `resources` directory, then execute the following (with the name of your spec) from within the `packages`
+directory:
+```
+xsdata generate ../resources/pain.008.001.11.xsd --package memmer.generated.pain
+```
+
+This requires `xsdata` to be installed via `pip3 install xsdata[cli]`
