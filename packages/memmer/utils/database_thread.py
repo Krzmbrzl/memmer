@@ -11,8 +11,38 @@ from concurrent.futures import Future
 
 from sqlalchemy.orm import Session
 
+from .session import has_uncommitted_changes, uncommitted_changes_key
+
 # Sentinel that makes the worker loop exit
 _SHUTDOWN = object()
+
+
+class ChangesDiscardedError(RuntimeError):
+    """A task failed in a way that lost earlier, uncommitted changes"""
+
+
+def _has_changes(session: Any) -> bool:
+    return (
+        isinstance(session, Session)
+        and uncommitted_changes_key in session.info
+        and has_uncommitted_changes(session)
+    )
+
+
+def _roll_back_if_broken(session: Any) -> None:
+    """Rolls back a transaction that can't be used anymore, e.g. after a failed
+    flush (or, on PostgreSQL, any failed statement)"""
+    if not isinstance(session, Session) or not session.in_transaction():
+        return
+
+    if session.is_active:
+        try:
+            session.connection().exec_driver_sql("SELECT 1")
+            return
+        except Exception:  # noqa: BLE001 - that's what is being tested
+            pass
+
+    session.rollback()
 
 
 class DatabaseThread:
@@ -93,9 +123,29 @@ class DatabaseThread:
             if not future.set_running_or_notify_cancel():
                 continue
 
+            had_changes = False
             try:
+                had_changes = _has_changes(self.__session)
                 result = fn(self.__session)
             except Exception as exc:  # noqa: BLE001 - propagated via the future
-                future.set_exception(exc)
+                future.set_exception(self.__recover(exc, had_changes))
             else:
                 future.set_result(result)
+
+    def __recover(self, exc: Exception, had_changes: bool) -> Exception:
+        """Makes the session usable again after ``exc``. Returns the exception to
+        report."""
+        try:
+            _roll_back_if_broken(self.__session)
+            discarded = had_changes and not _has_changes(self.__session)
+        except Exception:  # noqa: BLE001 - e.g. the connection is gone
+            return exc
+
+        if not discarded:
+            return exc
+
+        error = ChangesDiscardedError(
+            f"{exc}\n\nAll uncommitted changes had to be discarded."
+        )
+        error.__cause__ = exc
+        return error

@@ -12,6 +12,7 @@ from PySide6.QtCore import QObject, Signal, Slot
 from sqlalchemy.orm import Session
 
 from memmer.utils import DatabaseThread
+from memmer.utils.database_thread import ChangesDiscardedError
 
 
 class DatabaseController(QObject):
@@ -25,6 +26,9 @@ class DatabaseController(QObject):
     # Emitted when a task failed and the caller passed no on_error handler, so
     # failures are never silently swallowed. Carries the error message.
     unhandled_error = Signal(str)
+
+    # A failure lost uncommitted changes, so that snapshots of the data are stale
+    changes_discarded = Signal()
 
     # Carries a zero-argument callable to be invoked on the GUI thread. Emitted
     # from the DB thread, so the (auto) connection to the slot is queued.
@@ -119,6 +123,9 @@ class DatabaseController(QObject):
                 error = exc
 
             def deliver() -> None:
+                if isinstance(error, ChangesDiscardedError):
+                    self.changes_discarded.emit()
+
                 if error is not None:
                     if on_error is not None:
                         on_error(error)

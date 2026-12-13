@@ -21,6 +21,7 @@ from memmer import (
 )
 from memmer.gui import MemmerDialog
 from memmer.orm import FixedCost
+from memmer.utils import atomic
 
 
 class FeeSettingsDialog(MemmerDialog, Ui_FeeSettingsDialog):
@@ -83,17 +84,18 @@ class FeeSettingsDialog(MemmerDialog, Ui_FeeSettingsDialog):
 
         def save(sql_session):
             assert sql_session is not None
-            for name, cost in changed.items():
-                stored = sql_session.scalars(
-                    select(FixedCost).where(FixedCost.name == name)
-                ).one_or_none()
+            with atomic(sql_session):
+                for name, cost in changed.items():
+                    stored = sql_session.scalars(
+                        select(FixedCost).where(FixedCost.name == name)
+                    ).one_or_none()
 
-                if stored is None:
-                    sql_session.add(FixedCost(name=name, cost=cost))
-                else:
-                    stored.cost = cost
+                    if stored is None:
+                        sql_session.add(FixedCost(name=name, cost=cost))
+                    else:
+                        stored.cost = cost
 
-            sql_session.flush()
+                sql_session.flush()
 
         def on_error(error):
             QMessageBox.critical(

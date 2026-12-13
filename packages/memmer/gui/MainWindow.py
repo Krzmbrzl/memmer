@@ -7,7 +7,7 @@ from .compiled_ui_files.ui_MainWindow import Ui_MainWindow
 
 from typing import Callable, Optional, Set
 
-from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
+from PySide6.QtWidgets import QApplication, QDialog, QMainWindow, QMessageBox
 from PySide6.QtCore import Signal
 
 from memmer.orm import Member, Session
@@ -50,6 +50,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.__init_state()
 
     def __connect_signals(self):
+        self.db_controller.changes_discarded.connect(self.__reload_data)
+
         self.statusbar.messageChanged.connect(self.__status_update)
 
         self.connect_page.connected.connect(self.__connection_established)
@@ -171,6 +173,18 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.__status_update(status=self.tr("Connected"))
 
         self.menu_new.setEnabled(True)
+
+    def __reload_data(self):
+        if not self.__connected:
+            return
+
+        for dialog in self.findChildren(QDialog):
+            if isinstance(dialog, (MemberDialog, SessionDialog)):
+                dialog.reject()
+
+        self.data_manager = DataManager(controller=self.db_controller)
+        self.__opened_widgets.clear()
+        self.__switch_to(self.main_menu)
 
     def __disconnect(self, on_done: Optional[Callable[[], None]] = None):
         if not self.__connected:

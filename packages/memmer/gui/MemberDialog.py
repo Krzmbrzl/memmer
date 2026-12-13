@@ -41,6 +41,7 @@ from memmer.gui import (
 from memmer import AdmissionFeeKey
 from memmer.orm import Member, Session, FixedCost, Gender, OneTimeFee, FeeOverride
 from memmer.utils import (
+    atomic,
     nominal_year_diff,
     container_unordered_equals,
     IbanProblemKind,
@@ -1077,9 +1078,10 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
 
         def delete_task(session):
             assert session is not None
-            stored = session.get(Member, member_id)
-            if stored is not None:
-                session.delete(stored)
+            with atomic(session):
+                stored = session.get(Member, member_id)
+                if stored is not None:
+                    session.delete(stored)
 
         def on_deleted(_):
             if member in self.members():
@@ -1209,56 +1211,57 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
 
         def save_task(session):
             assert session is not None
-            if member_id is None:
-                member = Member()
-                session.add(member)
-            else:
-                member = session.get(Member, member_id)
-                assert member is not None
+            with atomic(session):
+                if member_id is None:
+                    member = Member()
+                    session.add(member)
+                else:
+                    member = session.get(Member, member_id)
+                    assert member is not None
 
-            for field, value in scalars.items():
-                setattr(member, field, value)
+                for field, value in scalars.items():
+                    setattr(member, field, value)
 
-            # Flush so a new member gets its id before we attach related rows.
-            session.flush()
+                # Flush so a new member gets its id before we attach related rows.
+                session.flush()
 
-            if participations_changed:
-                member.participating_sessions = [
-                    session.get(Session, sid) for sid in participating_ids
-                ]
+                if participations_changed:
+                    member.participating_sessions = [
+                        session.get(Session, sid) for sid in participating_ids
+                    ]
 
-            if one_time_fees_changed:
-                for existing in list(member.one_time_fees):
-                    session.delete(existing)
-                member.one_time_fees.clear()
-                for reason, amount in one_time_fees:
-                    member.one_time_fees.append(
-                        OneTimeFee(reason=reason, amount=amount)
+                if one_time_fees_changed:
+                    for existing in list(member.one_time_fees):
+                        session.delete(existing)
+                    member.one_time_fees.clear()
+                    for reason, amount in one_time_fees:
+                        member.one_time_fees.append(
+                            OneTimeFee(reason=reason, amount=amount)
+                        )
+
+                if fee_override_changed:
+                    existing_override = session.scalars(
+                        select(FeeOverride).where(FeeOverride.member_id == member.id)
+                    ).one_or_none()
+                    if fee_override is not None:
+                        if existing_override is None:
+                            session.add(
+                                FeeOverride(member_id=member.id, amount=fee_override)
+                            )
+                        else:
+                            existing_override.amount = fee_override
+                    elif existing_override is not None:
+                        session.delete(existing_override)
+
+                if relatives_changed:
+                    set_relatives(
+                        session=session,
+                        member=member,
+                        relatives=[session.get(Member, rid) for rid in relative_ids],
                     )
 
-            if fee_override_changed:
-                existing_override = session.scalars(
-                    select(FeeOverride).where(FeeOverride.member_id == member.id)
-                ).one_or_none()
-                if fee_override is not None:
-                    if existing_override is None:
-                        session.add(
-                            FeeOverride(member_id=member.id, amount=fee_override)
-                        )
-                    else:
-                        existing_override.amount = fee_override
-                elif existing_override is not None:
-                    session.delete(existing_override)
-
-            if relatives_changed:
-                set_relatives(
-                    session=session,
-                    member=member,
-                    relatives=[session.get(Member, rid) for rid in relative_ids],
-                )
-
-            session.flush()
-            return member.id
+                session.flush()
+                return member.id
 
         def on_saved(member_id: int):
             # Update the detached snapshot in place, reusing the shared Session

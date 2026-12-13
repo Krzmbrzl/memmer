@@ -27,6 +27,7 @@ from .database_thread import DatabaseThread
 from .session import (
     register_session_for_uncommitted_state_tracking,
     has_uncommitted_changes,
+    atomic,
 )
 from .containers import container_unordered_equals
 from .validation import (

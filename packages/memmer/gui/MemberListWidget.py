@@ -47,7 +47,7 @@ from memmer.queries import (
     load_column_templates,
     save_column_templates,
 )
-from memmer.utils import active_members
+from memmer.utils import active_members, atomic
 
 
 # Data columns offered in the "available" list, in the order they appear there.
@@ -539,7 +539,8 @@ class MemberListWidget(MemmerWidget, Ui_MemberListWidget):
             assert session is not None
             # Staged like any other edit; it is persisted when the user commits
             # through the main menu, so nothing is committed here.
-            save_column_templates(session, templates)
+            with atomic(session):
+                save_column_templates(session, templates)
 
         def on_success(_):
             self.__templates = templates

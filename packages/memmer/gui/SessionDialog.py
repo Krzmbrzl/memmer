@@ -26,7 +26,7 @@ from memmer.gui import (
 from memmer import HourlyFeeKey
 from memmer.orm import Session, Member, FixedCost
 from memmer.queries import compute_hourly_fee
-from memmer.utils import is_active
+from memmer.utils import is_active, atomic
 
 
 def is_inactive(member: Member) -> bool:
@@ -362,9 +362,10 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
 
         def delete_task(sql_session):
             assert sql_session is not None
-            stored = sql_session.get(Session, session_id)
-            if stored is not None:
-                sql_session.delete(stored)
+            with atomic(sql_session):
+                stored = sql_session.get(Session, session_id)
+                if stored is not None:
+                    sql_session.delete(stored)
 
         def on_deleted(_):
             if session in self.sessions():
@@ -425,28 +426,31 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
 
         def save_task(sql_session):
             assert sql_session is not None
-            if session_id is None:
-                session = Session()
-                sql_session.add(session)
-            else:
-                session = sql_session.get(Session, session_id)
-                assert session is not None
+            with atomic(sql_session):
+                if session_id is None:
+                    session = Session()
+                    sql_session.add(session)
+                else:
+                    session = sql_session.get(Session, session_id)
+                    assert session is not None
 
-            session.name = set_name
-            session.membership_fee = set_fee
-            session.duration = set_duration
+                session.name = set_name
+                session.membership_fee = set_fee
+                session.duration = set_duration
 
-            sql_session.flush()
+                sql_session.flush()
 
-            if trainers_changed:
-                session.trainers = [sql_session.get(Member, mid) for mid in trainer_ids]
-            if participants_changed:
-                session.members = [
-                    sql_session.get(Member, mid) for mid in participant_ids
-                ]
+                if trainers_changed:
+                    session.trainers = [
+                        sql_session.get(Member, mid) for mid in trainer_ids
+                    ]
+                if participants_changed:
+                    session.members = [
+                        sql_session.get(Member, mid) for mid in participant_ids
+                    ]
 
-            sql_session.flush()
-            return session.id
+                sql_session.flush()
+                return session.id
 
         def on_saved(new_id: int):
             # Update the detached snapshot in place, reusing the shared Member
