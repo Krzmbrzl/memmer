@@ -10,7 +10,7 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from memmer.orm import Base, FixedCost, Setting, Tally
+from memmer.orm import Base, FixedCost, Gender, Member, OneTimeFee, Setting, Tally
 
 from tests.db_backends import DatabaseTestCase
 
@@ -47,6 +47,29 @@ class TestStorageSQLite(DatabaseTestCase):
             setting = session.get_one(Setting, Setting.MEMBER_LIST_TEMPLATES)
             self.assertEqual(setting.value, long_text)
             self.assertEqual(session.query(FixedCost).one().cost, Decimal("4.75"))
+
+    def test_member_with_loaded_one_time_fees_can_be_deleted(self):
+        Base.metadata.create_all(self.engine)
+
+        with Session(self.engine) as session:
+            member = Member(
+                first_name="Ada",
+                last_name="Lovelace",
+                birthday=datetime.date(1990, 1, 1),
+                gender=Gender.Female,
+                street="Street",
+                street_number="1",
+                postal_code="01067",
+                city="Dresden",
+            )
+            member.one_time_fees = [OneTimeFee(reason="Shirt", amount=Decimal(20))]
+            session.add(member)
+            session.flush()
+
+            session.delete(member)
+            session.flush()
+
+            self.assertEqual(session.query(OneTimeFee).count(), 0)
 
 
 class TestStoragePostgreSQL(TestStorageSQLite):

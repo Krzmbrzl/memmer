@@ -69,7 +69,9 @@ class Member(Base):
     )
 
     one_time_fees: Mapped[List["OneTimeFee"]] = relationship(  # type:ignore
-        back_populates="member", passive_deletes=True
+        back_populates="member",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
 
     def __str__(self):
