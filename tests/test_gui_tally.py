@@ -7,6 +7,7 @@ import datetime
 import os
 import sys
 import tempfile
+import threading
 import unittest
 from decimal import Decimal
 
@@ -122,6 +123,43 @@ class TestTally(GuiTestCase):
         # ... and nothing left that a later commit would save
         fees = self.query(select(OneTimeFee.reason))
         self.assertEqual([row[0] for row in fees], ["Admission"])
+
+    def test_window_stays_open_while_a_tally_is_created(self):
+        self.connect()
+        widget = sys.modules["memmer.gui.TallyWidget"]
+        dialog = self.patch(widget, "TallyResultDialog")
+        dialog.return_value.decision = "discard"
+        finish = threading.Event()
+        self.addCleanup(finish.set)
+        create_tally = widget.create_tally
+
+        def slow_tally(*args, **kwargs):
+            finish.wait(10)
+            return create_tally(*args, **kwargs)
+
+        self.patch(widget, "create_tally", side_effect=slow_tally)
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+
+        # Else a window that does close leaves the cleanup waiting forever
+        self.patch(self.window.db_controller, "shutdown")
+
+        self.window.show()
+        self.window.main_menu.tally_button.click()
+        page = self.window.tally_page
+        page.out_dir_input.path = directory.name
+        page.create_button.click()
+
+        closed = self.window.close()
+        finish.set()
+        self.wait_until(lambda: page.create_button.isEnabled())
+        self.settle()
+
+        self.assertFalse(closed)
+        self.assertTrue(self.window.isVisible())
+        # No question about a tally that hasn't been reviewed
+        self.questions.assert_not_called()
+        self.assertEqual(os.listdir(directory.name), [])
 
 
 if __name__ == "__main__":

@@ -43,6 +43,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.data_manager = None
         self.__connected = False
         self.__shutting_down = False
+        # Whether a tally or a member list is being created
+        self.__busy = False
         self.__opened_widgets: Set[MemmerWidget] = set()
 
         self.__connect_signals()
@@ -75,18 +77,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         )
         self.tally_page.status_changed.connect(self.__status_update)
         # Block starting edits while a tally is being created.
-        self.tally_page.busy_changed.connect(
-            lambda busy: self.menu_new.setEnabled(not busy)
-        )
+        self.tally_page.busy_changed.connect(self.__busy_changed)
 
         self.member_list_page.main_menu_requested.connect(
             lambda: self.__switch_to(self.main_menu)
         )
         self.member_list_page.status_changed.connect(self.__status_update)
         # Block starting edits while a list is being generated.
-        self.member_list_page.busy_changed.connect(
-            lambda busy: self.menu_new.setEnabled(not busy)
-        )
+        self.member_list_page.busy_changed.connect(self.__busy_changed)
 
         self.overview_page.main_menu_requested.connect(
             lambda: self.__switch_to(self.main_menu)
@@ -186,6 +184,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.__opened_widgets.add(widget)
 
         self.page_stack.setCurrentWidget(widget)
+
+    def __busy_changed(self, busy: bool):
+        self.__busy = busy
+        self.menu_new.setEnabled(not busy)
 
     def __status_update(self, status: Optional[str]):
         if status:
@@ -300,6 +302,17 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # the shutdown finished, then quit explicitly.
         if self.__shutting_down:
             super().closeEvent(event)
+            return
+
+        # Disconnecting would ask about committing a tally that hasn't been
+        # reviewed yet
+        if self.__busy:
+            event.ignore()
+            QMessageBox.warning(
+                self,
+                self.tr("Still busy"),
+                self.tr("Please wait until the current task is finished."),
+            )
             return
 
         self.__shutting_down = True

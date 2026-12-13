@@ -896,7 +896,7 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../MainWindow.py" line="+100"/>
+        <location filename="../MainWindow.py" line="+98"/>
         <source>Session &apos;{name}&apos; deleted</source>
         <translation type="unfinished"></translation>
     </message>
@@ -916,7 +916,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+76"/>
+        <location line="+80"/>
         <source>Ready</source>
         <translation type="unfinished"></translation>
     </message>
@@ -960,6 +960,16 @@
     <message>
         <location line="+6"/>
         <source>Disconnected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Still busy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Please wait until the current task is finished.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
