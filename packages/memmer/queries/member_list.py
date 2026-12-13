@@ -390,6 +390,9 @@ def render_member_list_pdf(
 ) -> MemberListResult:
     # Imported lazily so that importing this module (and, through it, the GUI)
     # never hard-requires reportlab unless a PDF is actually produced.
+    # Paragraph interprets its text as markup
+    from xml.sax.saxutils import escape
+
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4, landscape as _landscape
     from reportlab.lib.styles import ParagraphStyle
@@ -508,11 +511,15 @@ def render_member_list_pdf(
     # Fresh flowables per call: a reportlab flowable keeps layout state once
     # wrapped, so the table built for measuring must not be reused for output.
     def header_cells() -> List[Any]:
-        return [Paragraph(spec.header(), header_style) for spec in columns]
+        return [Paragraph(escape(spec.header()), header_style) for spec in columns]
 
     def data_cells(row: List[str]) -> List[Any]:
         return [
-            checkbox() if spec.kind == ColumnKind.CHECKBOX else Paragraph(value, cell_style)
+            (
+                checkbox()
+                if spec.kind == ColumnKind.CHECKBOX
+                else Paragraph(escape(value), cell_style)
+            )
             for spec, value in zip(columns, row)
         ]
 
@@ -533,7 +540,7 @@ def render_member_list_pdf(
     if title:
         leading.append(
             Paragraph(
-                title,
+                escape(title),
                 ParagraphStyle(
                     "MemberListTitle",
                     fontName=bold_font,

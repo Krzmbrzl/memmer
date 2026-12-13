@@ -306,6 +306,24 @@ class TestMemberList(unittest.TestCase):
         page_numbers = [text for _, text in calls if "/" in text]
         self.assertEqual(page_numbers, ["1 / 2", "2 / 2"])  # footer on every page
 
+    def test_pdf_takes_texts_literally(self):
+        columns = [ColumnSpec(ColumnKind.LAST_NAME, header_label="<br> & more")]
+        with self.Session() as session:
+            member = self._members(session)[0]
+            member.last_name = "Kids <beginners>"
+            path = os.path.join(self.tmp(), "markup.pdf")
+            render_member_list_pdf(
+                session,
+                [member],
+                columns,
+                path,
+                as_of_date=AS_OF,
+                title="Kids <b",
+                club_name="<i>Club",
+            )
+
+        self.assertTrue(os.path.getsize(path) > 0)
+
     def test_pdf_embeds_unicode_font(self):
         columns = [ColumnSpec(ColumnKind.LAST_NAME, "Last name")]
         with self.Session() as session:
