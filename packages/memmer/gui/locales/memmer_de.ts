@@ -208,6 +208,69 @@
     </message>
 </context>
 <context>
+    <name>FeeSettingsDialog</name>
+    <message>
+        <location filename="../FeeSettingsDialog.py" line="+101"/>
+        <source>Database error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The operation failed. Reason given:
+{error}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui_files/FeeSettingsDialog.ui" line="+14"/>
+        <source>Fee settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Admission fee</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+17"/>
+        <location line="+17"/>
+        <location line="+17"/>
+        <location line="+17"/>
+        <source>€</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-58"/>
+        <source>Basic fee (adults)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Basic fee (youths)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Basic fee (trainers)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Hourly fee (per weekly hour and month)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+47"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FilterWidget</name>
     <message>
         <location filename="../ui_files/FilterWidget.ui" line="+14"/>
@@ -251,7 +314,12 @@
 <context>
     <name>MainMenuWidget</name>
     <message>
-        <location filename="../MainMenuWidget.py" line="+44"/>
+        <location filename="../MainMenuWidget.py" line="+48"/>
+        <source>Fee settings saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Committing changes…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -300,6 +368,11 @@
     <message>
         <location line="+7"/>
         <source>Member lists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Fee settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

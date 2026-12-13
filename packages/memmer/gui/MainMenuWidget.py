@@ -8,7 +8,7 @@ from .compiled_ui_files.ui_MainMenuWidget import Ui_MainMenuWidget
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QMessageBox
 
-from memmer.gui import MemmerWidget
+from memmer.gui import MemmerWidget, FeeSettingsDialog
 
 
 class MainMenuWidget(MemmerWidget, Ui_MainMenuWidget):
@@ -37,8 +37,18 @@ class MainMenuWidget(MemmerWidget, Ui_MainMenuWidget):
 
         self.member_list_button.clicked.connect(self.member_list_page_requested.emit)
 
+        self.fee_settings_button.clicked.connect(self.__edit_fee_settings)
+
     def __init_state(self):
         pass
+
+    def __edit_fee_settings(self):
+        dialog = FeeSettingsDialog(parent=self)
+        dialog.accepted.connect(
+            lambda: self.status_changed.emit(self.tr("Fee settings saved"))
+        )
+        # Modal, as other dialogs compute fees from these values
+        dialog.open()
 
     def __commit_changes(self):
         self.status_changed.emit(self.tr("Committing changes…"))

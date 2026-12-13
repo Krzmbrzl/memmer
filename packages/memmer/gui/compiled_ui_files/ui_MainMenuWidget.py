@@ -51,7 +51,7 @@ class Ui_MainMenuWidget(object):
         self.disconnect_button = QPushButton(MainMenuWidget)
         self.disconnect_button.setObjectName(u"disconnect_button")
 
-        self.gridLayout.addWidget(self.disconnect_button, 6, 1, 1, 1)
+        self.gridLayout.addWidget(self.disconnect_button, 7, 1, 1, 1)
 
         self.tally_button = QPushButton(MainMenuWidget)
         self.tally_button.setObjectName(u"tally_button")
@@ -63,9 +63,14 @@ class Ui_MainMenuWidget(object):
 
         self.gridLayout.addWidget(self.member_list_button, 3, 1, 1, 1)
 
+        self.fee_settings_button = QPushButton(MainMenuWidget)
+        self.fee_settings_button.setObjectName(u"fee_settings_button")
+
+        self.gridLayout.addWidget(self.fee_settings_button, 4, 1, 1, 1)
+
         self.verticalSpacer_2 = QSpacerItem(20, 250, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
 
-        self.gridLayout.addItem(self.verticalSpacer_2, 4, 1, 1, 1)
+        self.gridLayout.addItem(self.verticalSpacer_2, 5, 1, 1, 1)
 
         self.horizontalSpacer = QSpacerItem(136, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
@@ -74,7 +79,7 @@ class Ui_MainMenuWidget(object):
         self.commit_button = QPushButton(MainMenuWidget)
         self.commit_button.setObjectName(u"commit_button")
 
-        self.gridLayout.addWidget(self.commit_button, 5, 1, 1, 1)
+        self.gridLayout.addWidget(self.commit_button, 6, 1, 1, 1)
 
         self.gridLayout.setColumnStretch(0, 1)
         self.gridLayout.setColumnStretch(1, 1)
@@ -90,6 +95,7 @@ class Ui_MainMenuWidget(object):
         self.disconnect_button.setText(QCoreApplication.translate("MainMenuWidget", u"Disconnect", None))
         self.tally_button.setText(QCoreApplication.translate("MainMenuWidget", u"Create tally", None))
         self.member_list_button.setText(QCoreApplication.translate("MainMenuWidget", u"Member lists", None))
+        self.fee_settings_button.setText(QCoreApplication.translate("MainMenuWidget", u"Fee settings", None))
         self.commit_button.setText(QCoreApplication.translate("MainMenuWidget", u"Commit changes", None))
     # retranslateUi
 
