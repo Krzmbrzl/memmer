@@ -5,7 +5,7 @@
 
 from typing import List, Optional, Tuple
 
-from memmer.orm import Member, Session
+from memmer.orm import Member, OneTimeFee, Session
 
 from sqlalchemy import select
 from sqlalchemy.orm import subqueryload
@@ -41,6 +41,25 @@ class DataManager:
         self.__ensure_loaded()
         assert self.__sessions is not None
         return self.__sessions
+
+    def refresh_one_time_fees(self, controller) -> None:
+        """Rereads the one-time fees into the members' snapshots, e.g. after a
+        tally has billed and archived some"""
+
+        def load(session):
+            return [
+                (fee.member_id, fee.reason, fee.amount)
+                for fee in session.scalars(select(OneTimeFee))
+            ]
+
+        fees = controller.run_sync(load)
+
+        for member in self.members:
+            member.one_time_fees = [
+                OneTimeFee(reason=reason, amount=amount)
+                for member_id, reason, amount in fees
+                if member_id == member.id
+            ]
 
     def __ensure_loaded(self) -> None:
         if self.__members is None:

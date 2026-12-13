@@ -296,6 +296,11 @@ class TallyWidget(MemmerWidget, Ui_TallyWidget):
         self.status_changed.emit(self.tr("Saving tally…"))
 
         def on_success(_):
+            # Saving a member writes its one-time fees back, so the billed ones
+            # must not linger in the snapshot
+            manager = self.parent_mainwindow().data_manager
+            assert manager is not None
+            manager.refresh_one_time_fees(self.db())
             self.__set_busy(False)
             self.status_changed.emit(self.tr("Tally created"))
 
