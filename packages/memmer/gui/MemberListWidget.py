@@ -5,7 +5,7 @@
 
 from .compiled_ui_files.ui_MemberListWidget import Ui_MemberListWidget
 
-from typing import List, Optional
+from typing import AbstractSet, List, Optional
 
 import datetime
 import os
@@ -110,6 +110,9 @@ class MemberListWidget(MemmerWidget, Ui_MemberListWidget):
 
         self.__templates: List[ColumnTemplate] = []
         self.__built = False
+        self.__data_signals_connected = False
+        # What the selection mode picked, without changes made by hand
+        self.__auto_ids: set = set()
 
         self.__labels = {}
 
@@ -225,6 +228,34 @@ class MemberListWidget(MemmerWidget, Ui_MemberListWidget):
 
         self.__built = True
 
+        if not self.__data_signals_connected:
+            self.__data_signals_connected = True
+            window = self.parent_mainwindow()
+            for signal in (
+                window.member_created,
+                window.member_changed,
+                window.member_deleted,
+                window.session_created,
+                window.session_changed,
+                window.session_deleted,
+            ):
+                signal.connect(self.__data_changed)
+
+    def __data_changed(self, *_):
+        included = {m.id for m in _member_model(self.included_table).get_members()}
+        added = included - self.__auto_ids
+        removed = self.__auto_ids - included
+
+        selected = self.selection_combo.currentData()
+        self.__populate_selection_modes()
+        for idx in range(self.selection_combo.count()):
+            if self.selection_combo.itemData(idx) == selected:
+                self.selection_combo.blockSignals(True)
+                self.selection_combo.setCurrentIndex(idx)
+                self.selection_combo.blockSignals(False)
+
+        self.__apply_selection(added=added, removed=removed)
+
     # --- member selection -----------------------------------------------
 
     def __populate_selection_modes(self):
@@ -256,7 +287,12 @@ class MemberListWidget(MemmerWidget, Ui_MemberListWidget):
 
         self.selection_combo.blockSignals(False)
 
-    def __apply_selection(self, *_):
+    def __apply_selection(
+        self,
+        *_,
+        added: AbstractSet[int] = frozenset(),
+        removed: AbstractSet[int] = frozenset(),
+    ):
         data = self.selection_combo.currentData()
         if data is None:
             return
@@ -270,6 +306,9 @@ class MemberListWidget(MemmerWidget, Ui_MemberListWidget):
         included = select_members(
             self.members(), kind, as_of, session_id=session_id
         )
+        self.__auto_ids = {m.id for m in included}
+        included_ids = (self.__auto_ids | added) - removed
+        included = [m for m in selectable if m.id in included_ids]
 
         included_model = MemberModel(
             members=selectable, active=included, parent=self.included_table
