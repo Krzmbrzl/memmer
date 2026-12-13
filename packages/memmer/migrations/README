@@ -1,0 +1,22 @@
+# Database migrations
+
+[Alembic](https://alembic.sqlalchemy.org/en/latest/) migrates a memmer database between schema versions.
+
+Upgrade the database that memmer is configured to use (back it up first) by running, from the root of the repository
+
+```bash
+alembic upgrade head
+```
+
+The connection parameters are read from memmer's configuration file, which the GUI writes after a successful connection. You will be asked for
+passwords. This works for new (empty) databases and for those created before migrations were introduced.
+
+## Writing migrations
+
+After changing the models in `memmer/orm`, add a revision to `versions/`. It must work on SQLite, PostgreSQL and MySQL/MariaDB.
+
+- Alter tables with `op.batch_alter_table`, since SQLite can't change columns in place.
+- Name new CHECK constraints: batch mode drops unnamed ones when it rebuilds a SQLite table. That includes the existing ones of `members`,
+  which therefore have to be restated (via `table_args`) if that table is ever altered.
+- Don't import the models; a migration must keep working when they change again.
+- Extend `tests/test_migrations.py`.
