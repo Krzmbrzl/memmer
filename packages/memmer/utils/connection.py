@@ -197,6 +197,24 @@ def connect(
         address = tunnel.local_bind_host
         port = tunnel.local_bind_port
 
+    try:
+        session = _open_session(params, address, port, enable_sql_echo, verify_schema)
+    except BaseException:
+        # Nothing else knows about the tunnel yet
+        if tunnel is not None:
+            tunnel.stop()
+        raise
+
+    return (session, tunnel)
+
+
+def _open_session(
+    params: ConnectionParameter,
+    address: Optional[str],
+    port: Optional[int],
+    enable_sql_echo: bool,
+    verify_schema: bool,
+) -> Session:
     is_sqlite: bool = params.db_backend == DBBackend.SQLite
 
     connection_url = URL.create(
@@ -215,25 +233,26 @@ def connect(
         event.listen(engine, "connect", enable_foreign_key_constraint_support)
 
     try:
-        # Check whether the connection can be established properly
-        connection = engine.connect()
-        connection.close()
-    except DBAPIError as e:
-        raise DBConnectionError(f"{e.orig}" if e.orig is not None else f"{e}")
+        try:
+            # Check whether the connection can be established properly
+            connection = engine.connect()
+            connection.close()
+        except DBAPIError as e:
+            raise DBConnectionError(f"{e.orig}" if e.orig is not None else f"{e}")
 
-    if verify_schema:
-        problem = check_schema(engine)
-        if problem is not None:
-            engine.dispose()
-            if tunnel is not None:
-                tunnel.stop()
-            raise DBSchemaError(problem)
+        if verify_schema:
+            problem = check_schema(engine)
+            if problem is not None:
+                raise DBSchemaError(problem)
+    except BaseException:
+        engine.dispose()
+        raise
 
     session = Session(bind=engine)
 
     register_session_for_uncommitted_state_tracking(session)
 
-    return (session, tunnel)
+    return session
 
 
 class InteractionProvider:
