@@ -5,7 +5,7 @@
 
 from .compiled_ui_files.ui_MemberDialog import Ui_MemberDialog
 
-from typing import Optional, List
+from typing import Optional, List, Tuple
 from datetime import datetime, date
 from decimal import Decimal
 import re
@@ -91,6 +91,31 @@ def _regex_validator(pattern: str, parent) -> QRegularExpressionValidator:
     return QRegularExpressionValidator(QRegularExpression(pattern), parent)
 
 
+def _update_fees(
+    member: Member,
+    loaded: List[Tuple[str, Decimal]],
+    chosen: List[Tuple[str, Decimal]],
+) -> None:
+    """Applies the user's edit of the one-time fees to the stored ones. Fees that
+    were billed or added elsewhere in the meantime stay that way."""
+    removed = list(loaded)
+    added = []
+    for fee in chosen:
+        if fee in removed:
+            removed.remove(fee)
+        else:
+            added.append(fee)
+
+    for reason, amount in removed:
+        for existing in member.one_time_fees:
+            if (existing.reason, existing.amount) == (reason, amount):
+                member.one_time_fees.remove(existing)
+                break
+
+    for reason, amount in added:
+        member.one_time_fees.append(OneTimeFee(reason=reason, amount=amount))
+
+
 def _assign_discounts(
     session, member_id: int, loaded: set[int], chosen: set[int]
 ) -> None:
@@ -168,6 +193,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
         self.__initial_session_ids: set[int] = set()
         self.__initial_fee_override: Optional[Decimal] = None
         self.__initial_discount_ids: set[int] = set()
+        self.__initial_fees: List[Tuple[str, Decimal]] = []
 
         self.__create_models()
 
@@ -313,6 +339,11 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
         self.potential_relatives_table.horizontalHeader().setSectionResizeMode(
             MemberModel.Column.Age, QHeaderView.ResizeMode.ResizeToContents
         )
+
+        if self.member:
+            self.__initial_fees = [
+                (f.reason, f.amount) for f in self.member.one_time_fees
+            ]
 
         self.one_time_fees_table.setModel(
             OneTimeFeeModel(member=self.member, parent=self.one_time_fees_table)
@@ -1265,25 +1296,28 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
         fee_override_changed = fee_override != self.__initial_fee_override
         discount_ids = self.__chosen_discount_ids()
         discounts_changed = discount_ids != self.__initial_discount_ids
+        # Only what the user changed gets written, keeping what others have
+        # stored in the meantime
         if created_member or current is None:
-            scalars_changed = True
+            changed_scalars = scalars
             participations_changed = True
             one_time_fees_changed = True
         else:
-            scalars_changed = any(
-                getattr(current, field) != value for field, value in scalars.items()
-            )
+            changed_scalars = {
+                field: value
+                for field, value in scalars.items()
+                if getattr(current, field) != value
+            }
             participations_changed = (
                 set(participating_ids) != self.__initial_session_ids
             )
             one_time_fees_changed = not container_unordered_equals(
-                one_time_fees,
-                [(f.reason, f.amount) for f in current.one_time_fees],
+                one_time_fees, self.__initial_fees
             )
 
         changed = (
             created_member
-            or scalars_changed
+            or bool(changed_scalars)
             or fee_override_changed
             or discounts_changed
             or relatives_changed
@@ -1301,7 +1335,10 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                     member = session.get(Member, member_id)
                     assert member is not None
 
-                for field, value in scalars.items():
+                    # Others may have changed the member since it was loaded
+                    session.expire(member)
+
+                for field, value in changed_scalars.items():
                     setattr(member, field, value)
 
                 # Flush so a new member gets its id before we attach related rows.
@@ -1316,13 +1353,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                     member.participating_sessions = _stored(session, Session, ids)
 
                 if one_time_fees_changed:
-                    for existing in list(member.one_time_fees):
-                        session.delete(existing)
-                    member.one_time_fees.clear()
-                    for reason, amount in one_time_fees:
-                        member.one_time_fees.append(
-                            OneTimeFee(reason=reason, amount=amount)
-                        )
+                    _update_fees(member, self.__initial_fees, one_time_fees)
 
                 if fee_override_changed:
                     existing_override = session.scalars(
@@ -1359,10 +1390,15 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                     )
 
                 session.flush()
-                return member.id, {s.id for s in member.participating_sessions}
+                return (
+                    member.id,
+                    {s.id for s in member.participating_sessions},
+                    {field: getattr(member, field) for field in scalars},
+                    [(f.reason, f.amount) for f in member.one_time_fees],
+                )
 
         def on_saved(result):
-            member_id, session_ids = result
+            member_id, session_ids, stored_scalars, stored_fees = result
             participated = [s for s in self.sessions() if s.id in session_ids]
 
             # Update the detached snapshot in place, reusing the shared Session
@@ -1371,27 +1407,26 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
             if created_member:
                 snapshot = Member()
                 snapshot.id = member_id
-                for field, value in scalars.items():
+                for field, value in stored_scalars.items():
                     setattr(snapshot, field, value)
                 snapshot.participating_sessions = participated
                 snapshot.one_time_fees = [
                     OneTimeFee(reason=reason, amount=amount)
-                    for reason, amount in one_time_fees
+                    for reason, amount in stored_fees
                 ]
                 self.members().append(snapshot)
                 self.member = snapshot
                 self.parent_mainwindow().member_created.emit(snapshot)
             else:
                 assert current is not None
-                for field, value in scalars.items():
+                for field, value in stored_scalars.items():
                     setattr(current, field, value)
                 if participations_changed:
                     current.participating_sessions = participated
-                if one_time_fees_changed:
-                    current.one_time_fees = [
-                        OneTimeFee(reason=reason, amount=amount)
-                        for reason, amount in one_time_fees
-                    ]
+                current.one_time_fees = [
+                    OneTimeFee(reason=reason, amount=amount)
+                    for reason, amount in stored_fees
+                ]
                 if changed:
                     self.parent_mainwindow().member_changed.emit(current)
             self.accept()

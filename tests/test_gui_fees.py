@@ -9,10 +9,12 @@ import unittest
 from decimal import Decimal
 
 from PySide6.QtWidgets import QDoubleSpinBox, QStyleOptionViewItem
+from sqlalchemy import select
+from sqlalchemy.orm import Session as DBSession
 
 from memmer import AdmissionFeeKey
 from memmer.gui import MemberDialog, OneTimeFeeModel
-from memmer.orm import FixedCost, OneTimeFee
+from memmer.orm import FixedCost, Member, OneTimeFee
 
 from tests.gui_case import GuiTestCase, new_member
 
@@ -61,6 +63,54 @@ class TestOneTimeFeesArePositive(GuiTestCase):
         dialog = MemberDialog(parent=self.window)
 
         self.assertEqual(self.fees(dialog).get_fees(), [])
+
+
+class TestSavingKeepsOthersChanges(GuiTestCase):
+    """Someone else changes the database while the data is shown here"""
+
+    def populate(self, session):
+        member = new_member("Ada")
+        member.one_time_fees = [OneTimeFee(reason="Admission", amount=Decimal(15))]
+        session.add(member)
+
+    def setUp(self):
+        super().setUp()
+        self.connect()
+        self.dialog = MemberDialog(member=self.data.members[0], parent=self.window)
+
+        with DBSession(self.engine) as session:
+            member = session.scalars(select(Member)).one()
+            # E.g. a tally that billed the admission fee
+            session.delete(member.one_time_fees[0])
+            member.city = "Leipzig"
+            session.commit()
+
+    def add_fee(self):
+        model = self.dialog.one_time_fees_table.model()
+        assert isinstance(model, OneTimeFeeModel)
+        model.add_fee("Shirt", Decimal(5))
+
+    def save(self):
+        self.dialog.save_button.click()
+        self.settle()
+        self.errors.assert_not_called()
+
+    def test_billed_fees_stay_gone(self):
+        self.add_fee()
+        self.save()
+
+        fees = self.query(select(OneTimeFee.reason))
+        self.assertEqual([row[0] for row in fees], ["Shirt"])
+        member = self.data.members[0]
+        self.assertEqual([f.reason for f in member.one_time_fees], ["Shirt"])
+
+    def test_untouched_fields_keep_others_values(self):
+        self.dialog.phone_number_edit.setText("0351 123456")
+        self.save()
+
+        stored = self.query(select(Member.city, Member.phone_number))
+        self.assertEqual([tuple(row) for row in stored], [("Leipzig", "0351 123456")])
+        self.assertEqual(self.data.members[0].city, "Leipzig")
 
 
 if __name__ == "__main__":
