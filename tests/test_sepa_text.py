@@ -34,6 +34,7 @@ class TestSepaText(unittest.TestCase):
                 "50% * (4€ + 16€) Ölmalerei & Ähnliches",
                 "0.5 x (4 + 16) Oelmalerei + Aehnliches",
             ),
+            ("66.67% * 30€ + 12.5% * 4€", "0.6667 x 30 + 0.125 x 4"),
             ("100% Dance_Crew… in €", "100 pct Dance Crew... in EUR"),
             ("Zoë O'Brien-Müller", "Zoe O'Brien-Mueller"),
         ):
