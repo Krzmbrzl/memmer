@@ -377,8 +377,11 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
             self.parent_mainwindow().session_deleted.emit(session)
             self.accept()
 
-        self.db().submit(
-            delete_task, on_success=on_deleted, on_error=self.__show_db_error
+        self.submit_once(
+            delete_task,
+            [self.save_button, self.delete_button],
+            on_success=on_deleted,
+            on_error=self.__show_db_error,
         )
 
     def __save_triggered(self):
@@ -479,4 +482,9 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
                     self.parent_mainwindow().session_changed.emit(current)
             self.accept()
 
-        self.db().submit(save_task, on_success=on_saved, on_error=self.__show_db_error)
+        self.submit_once(
+            save_task,
+            [self.save_button, self.delete_button],
+            on_success=on_saved,
+            on_error=self.__show_db_error,
+        )

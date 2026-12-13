@@ -56,6 +56,28 @@ class TestDialogs(GuiTestCase):
         assert dialog is not None
         self.assertTrue(dialog.isModal())
 
+    def test_creating_twice_creates_one_member(self):
+        dialog = MemberDialog(parent=self.window)
+        _fill(dialog)
+
+        dialog.save_button.click()
+        dialog.save_button.click()
+        self.settle()
+
+        names = self.query(select(Member.first_name))
+        self.assertEqual(sorted(row[0] for row in names), ["Ada", "Grace"])
+
+    def test_creating_twice_creates_one_session(self):
+        dialog = SessionDialog(parent=self.window)
+        dialog.name_edit.setText("Dance")
+
+        dialog.save_button.click()
+        dialog.save_button.click()
+        self.settle()
+
+        self.assertEqual(len(self.query(select(Session.name))), 1)
+        self.errors.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

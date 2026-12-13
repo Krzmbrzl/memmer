@@ -3,9 +3,9 @@
 # LICENSE file at the root of the source tree or at
 # <https://github.com/Krzmbrzl/memmer/blob/main/LICENSE>.
 
-from typing import TYPE_CHECKING, List
+from typing import TYPE_CHECKING, Any, Callable, List
 
-from PySide6.QtWidgets import QWidget, QDialog
+from PySide6.QtWidgets import QAbstractButton, QWidget, QDialog
 from PySide6.QtCore import Signal, Slot, QObject
 
 from memmer.orm import Member, Session
@@ -86,3 +86,23 @@ class MemmerDialog(QDialog, MemmerBase):
 
     def qt_parent(self):
         return super().parent()
+
+    def submit_once(
+        self,
+        task: Callable[..., Any],
+        buttons: List[QAbstractButton],
+        on_success: Callable[[Any], None],
+        on_error: Callable[[Exception], None],
+    ):
+        """Submits a change, with the buttons that would trigger it again disabled
+        until it is done"""
+        enabled = [button for button in buttons if button.isEnabled()]
+        for button in enabled:
+            button.setEnabled(False)
+
+        def failed(error: Exception):
+            for button in enabled:
+                button.setEnabled(True)
+            on_error(error)
+
+        self.db().submit(task, on_success=on_success, on_error=failed)

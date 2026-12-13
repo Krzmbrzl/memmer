@@ -106,4 +106,9 @@ class FeeSettingsDialog(MemmerDialog, Ui_FeeSettingsDialog):
                 ),
             )
 
-        self.db().submit(save, on_success=lambda _: self.accept(), on_error=on_error)
+        self.submit_once(
+            save,
+            [self.save_button],
+            on_success=lambda _: self.accept(),
+            on_error=on_error,
+        )
