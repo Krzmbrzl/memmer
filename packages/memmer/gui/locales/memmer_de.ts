@@ -896,7 +896,7 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../MainWindow.py" line="+98"/>
+        <location filename="../MainWindow.py" line="+100"/>
         <source>Session &apos;{name}&apos; deleted</source>
         <translation type="unfinished"></translation>
     </message>
@@ -917,6 +917,17 @@
     </message>
     <message>
         <location line="+80"/>
+        <source>Database error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The operation failed. Reason given:
+{error}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
         <source>Ready</source>
         <translation type="unfinished"></translation>
     </message>

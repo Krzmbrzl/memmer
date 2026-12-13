@@ -45,6 +45,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.__shutting_down = False
         # Whether a tally or a member list is being created
         self.__busy = False
+        self.__showing_error = False
         self.__opened_widgets: Set[MemmerWidget] = set()
 
         self.__connect_signals()
@@ -53,6 +54,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def __connect_signals(self):
         self.db_controller.changes_discarded.connect(self.__reload_data)
+        self.db_controller.unhandled_error.connect(self.__show_unhandled_error)
 
         self.statusbar.messageChanged.connect(self.__status_update)
 
@@ -184,6 +186,21 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.__opened_widgets.add(widget)
 
         self.page_stack.setCurrentWidget(widget)
+
+    def __show_unhandled_error(self, message: str):
+        # The same cause tends to make many tasks fail. Don't pile up boxes.
+        if self.__showing_error:
+            return
+
+        self.__showing_error = True
+        QMessageBox.critical(
+            self,
+            self.tr("Database error"),
+            self.tr("The operation failed. Reason given:\n{error}").format(
+                error=message
+            ),
+        )
+        self.__showing_error = False
 
     def __busy_changed(self, busy: bool):
         self.__busy = busy

@@ -9,7 +9,7 @@ from PySide6.QtCore import QDate, Qt
 from sqlalchemy import select
 
 from memmer.gui import MemberDialog, SessionDialog
-from memmer.orm import DiscountRule, Member, MemberDiscount, Session
+from memmer.orm import DiscountRule, FixedCost, Member, MemberDiscount, Session
 from memmer.queries import Rule, parse_percentages
 
 from tests.gui_case import GuiTestCase, new_member
@@ -140,6 +140,17 @@ class TestDialogs(GuiTestCase):
 
         self.assertEqual(len(self.query(select(MemberDiscount.rule_id))), 1)
         self.errors.assert_not_called()
+
+    def test_errors_of_background_tasks_are_shown(self):
+        self.window.db_controller.run_sync(
+            lambda session: session.query(FixedCost).delete()
+        )
+
+        MemberDialog(member=self.data.members[0], parent=self.window)
+        self.settle()
+
+        self.errors.assert_called_once()
+        self.assertIn("Basic fee (adults)", self.errors.call_args.args[2])
 
 
 if __name__ == "__main__":
