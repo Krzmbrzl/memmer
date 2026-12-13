@@ -27,11 +27,14 @@ class TestSepaText(unittest.TestCase):
     def test_sanitize(self):
         for text, expected in (
             (
-                "75% * 22€ (Ölmalerei & Ähnliches)",
-                "0.75 x 22 EUR (Oelmalerei + Aehnliches)",
+                "1€ (Grundbeitrag) + 28€ (Standard) + 75% * 20€ (Tanzkreis Mittwoch)",
+                "1 (Grundbeitrag) + 28 (Standard) + 0.75 x 20 (Tanzkreis Mittwoch)",
             ),
-            ("50% * (4€ + 16€)", "0.5 x (4 EUR + 16 EUR)"),
-            ("100% Dance_Crew…", "100 pct Dance Crew..."),
+            (
+                "50% * (4€ + 16€) Ölmalerei & Ähnliches",
+                "0.5 x (4 + 16) Oelmalerei + Aehnliches",
+            ),
+            ("100% Dance_Crew… in €", "100 pct Dance Crew... in EUR"),
             ("Zoë O'Brien-Müller", "Zoe O'Brien-Mueller"),
         ):
             self.assertEqual(sanitize(text), expected)
@@ -50,7 +53,7 @@ class TestSepaText(unittest.TestCase):
         assert transaction.rmt_inf is not None
         text = transaction.rmt_inf.ustrd[0]
         self.assertRegex(text, f"^{SEPA_TEXT.pattern}$")
-        self.assertIn("0.75 x 22 EUR", text)
+        self.assertEqual(text, "4 (Grundbeitrag) + 0.75 x 22 Tanz")
 
     def test_length_limit_applies_to_the_encoded_text(self):
         breakdown = FeeBreakdown(

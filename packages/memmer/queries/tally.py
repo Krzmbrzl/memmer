@@ -90,7 +90,8 @@ def sanitize(string: str) -> str:
     # Write factors as used in fee summaries without the percent sign
     string = re.sub(r"(\d+)% \*", lambda m: f"{int(m[1]) / 100:g} x", string)
     string = string.replace("%", " pct").replace("*", "x").replace("&", "+")
-    string = string.replace("€", " EUR")
+    # Amounts go without a unit, as spelling it out after each would be too long
+    string = re.sub(r"(\d) ?€", r"\1", string).replace("€", " EUR")
 
     string = re.sub(r"[^A-Za-z0-9/\-?:().,'+ ]", " ", unidecode(string))
 
