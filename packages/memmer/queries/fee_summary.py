@@ -46,12 +46,16 @@ def format_fee_summary(
     breakdown: FeeBreakdown,
     translate: Callable[[str], str],
     max_length: int = MAX_REMITTANCE_LENGTH,
+    encode: Callable[[str], str] = str,
 ) -> str:
     """Formats ``breakdown`` into a summary at most ``max_length`` chars long.
 
     When too long, each component's parenthetical explanation is dropped in
     ascending order of relevance (base fee, then sessions, then one-time fees);
-    if the result still does not fit, it is truncated with an ellipsis."""
+    if the result still does not fit, it is truncated with an ellipsis.
+
+    ``encode`` adapts the text to the target's character set. It is applied
+    before measuring, as it may change the length."""
     components = breakdown.components
 
     discount = next(
@@ -102,9 +106,10 @@ def format_fee_summary(
     # Progressively drop explanations: base (0), then sessions (1), then
     # one-time fees (2).
     for hidden in (set(), {0}, {0, 1}, {0, 1, 2}):
-        summary = render(hidden)
+        summary = encode(render(hidden))
         if len(summary) <= max_length:
             return summary
 
     # Everything stripped and still too long: hard-truncate with an ellipsis.
-    return summary[: max_length - 1] + "…"
+    ellipsis = encode("…")
+    return summary[: max_length - len(ellipsis)] + ellipsis

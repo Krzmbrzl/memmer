@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime, date
 from decimal import Decimal
 import os
+import re
 
 from memmer.generated.pain import (
     DirectDebitTransactionInformation9,
@@ -80,13 +81,20 @@ class TallyResult:
 
 
 def sanitize(string: str) -> str:
-    # This needs to be done manually as unidecode doesn't want to use German transliteration rules as those letters
-    # are also used outside of German. However, we assume German names and thus use German rules.
-    string = string.replace("ä", "ae")
-    string = string.replace("ö", "oe")
-    string = string.replace("ü", "ue")
+    """Restricts a text to the characters that SEPA allows"""
+    # unidecode doesn't apply German transliteration rules, as these letters are
+    # also used outside of German. However, we assume German names.
+    for umlaut, replacement in zip("äöüÄÖÜ", ("ae", "oe", "ue", "Ae", "Oe", "Ue")):
+        string = string.replace(umlaut, replacement)
 
-    return unidecode(string)
+    # Write factors as used in fee summaries without the percent sign
+    string = re.sub(r"(\d+)% \*", lambda m: f"{int(m[1]) / 100:g} x", string)
+    string = string.replace("%", " pct").replace("*", "x").replace("&", "+")
+    string = string.replace("€", " EUR")
+
+    string = re.sub(r"[^A-Za-z0-9/\-?:().,'+ ]", " ", unidecode(string))
+
+    return re.sub(" +", " ", string).strip()
 
 
 def to_sepa_transactions(
@@ -102,7 +110,7 @@ def to_sepa_transactions(
 
         total += asset.amount
 
-        e2e_id = asset.e2e_id.format(mem_id=asset.debitor.id)
+        e2e_id = sanitize(asset.e2e_id.format(mem_id=asset.debitor.id))
 
         mandate_signed = asset.debitor.sepa_mandate_date
         assert mandate_signed != None
@@ -151,7 +159,7 @@ def to_sepa_transactions(
                     id=AccountIdentification4Choice(iban=asset.debitor.iban)
                 ),
                 ultmt_dbtr=PartyIdentification32(nm=member_name),
-                rmt_inf=RemittanceInformation5(ustrd=[asset.purpose]),
+                rmt_inf=RemittanceInformation5(ustrd=[sanitize(asset.purpose)[:140]]),
             )
         )
 
@@ -231,7 +239,9 @@ def assemble_monthly_fee_assets(
                 archive_onetimecosts(session=session, member=current_member)
 
             if translate is not None and breakdown is not None:
-                member_purpose = format_fee_summary(breakdown, translate) or purpose
+                member_purpose = (
+                    format_fee_summary(breakdown, translate, encode=sanitize) or purpose
+                )
             else:
                 member_purpose = purpose
 
@@ -417,7 +427,8 @@ def create_tally(
     serialized_message = serialize_sepa_message(message)
 
     output_path = os.path.join(output_dir, message_id + ".xml")
-    with open(output_path, "w") as out_file:
+    # The XML declares this encoding
+    with open(output_path, "w", encoding="utf-8") as out_file:
         out_file.write(serialized_message)
 
     group_header = message.cstmr_drct_dbt_initn.grp_hdr
