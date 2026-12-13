@@ -5,7 +5,7 @@
 
 from typing import Optional, Tuple, Type
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import chain, repeat
 from getpass import getpass
 
@@ -20,6 +20,9 @@ from .schema import check_schema
 from .session import register_session_for_uncommitted_state_tracking
 
 
+_DEFAULT_DB_PORTS = {DBBackend.PostgreSQL: 5432, DBBackend.MySQL: 3306}
+
+
 @dataclass
 class SSHTunnelParameter:
     address: str
@@ -29,7 +32,8 @@ class SSHTunnelParameter:
     key: Optional[str] = None
     use_agent: Optional[bool] = False
     remote_address: str = "127.0.0.1"
-    remote_port: int = 80
+    # None means the database backend's default port
+    remote_port: Optional[int] = None
 
     @staticmethod
     def to_config(
@@ -180,8 +184,13 @@ def connect(
     port = params.port
 
     if params.ssh_tunnel is not None:
+        tunnel_params = params.ssh_tunnel
+        if tunnel_params.remote_port is None:
+            port = _DEFAULT_DB_PORTS.get(params.db_backend, 0)
+            tunnel_params = replace(tunnel_params, remote_port=port)
+
         try:
-            tunnel = establish_ssh_tunnel(params.ssh_tunnel)
+            tunnel = establish_ssh_tunnel(tunnel_params)
         except Exception as e:
             raise SSHTunnelError(f"{e}")
 
@@ -270,15 +279,17 @@ def interactive_connect(
     if params.db_backend != DBBackend.SQLite:
         if params.user is None:
             params.user = interacter.query("DB username:", str)
-        if params.port is None:
-            params.port = interacter.query("DB port:", int)
-        if params.address is None:
-            params.address = interacter.query("DB address/host:", str)
+        # A tunnel determines address and port itself
+        if params.ssh_tunnel is None:
+            if params.port is None:
+                params.port = interacter.query("DB port:", int)
+            if params.address is None:
+                params.address = interacter.query("DB address/host:", str)
         if params.password is None:
             params.password = interacter.query_password("DB password:")
 
     if params.ssh_tunnel is not None:
-        if params.ssh_tunnel.key is None:
+        if params.ssh_tunnel.key is None and not params.ssh_tunnel.use_agent:
             params.ssh_tunnel.password = interacter.query_password("SSH password:")
 
     return connect(
