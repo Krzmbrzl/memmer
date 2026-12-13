@@ -4,10 +4,12 @@
 # <https://github.com/Krzmbrzl/memmer/blob/main/LICENSE>.
 
 import unittest
+from decimal import Decimal
 
-from sqlalchemy import text
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session as DBSession
 
-from memmer.orm import Base
+from memmer.orm import Base, FixedCost
 from memmer.utils.config import DBBackend
 from memmer.utils.connection import ConnectionParameter, DBSchemaError, connect
 from memmer.utils.schema import upgrade_schema
@@ -16,7 +18,7 @@ from tests.db_backends import DatabaseTestCase
 
 
 class TestConnectionSQLite(DatabaseTestCase):
-    def connect(self):
+    def open_session(self):
         assert self.url.database is not None
         backends = {backend.name.lower(): backend for backend in DBBackend}
         params = ConnectionParameter(
@@ -29,6 +31,10 @@ class TestConnectionSQLite(DatabaseTestCase):
         )
 
         session, _ = connect(params)
+        return session
+
+    def connect(self):
+        session = self.open_session()
         session.close()
         session.get_bind().engine.dispose()
 
@@ -36,6 +42,24 @@ class TestConnectionSQLite(DatabaseTestCase):
         upgrade_schema(self.engine)
 
         self.connect()
+
+    def test_sees_what_others_have_committed_in_between(self):
+        upgrade_schema(self.engine)
+        session = self.open_session()
+        self.addCleanup(session.get_bind().engine.dispose)
+        self.addCleanup(session.close)
+
+        def names():
+            return session.scalars(select(FixedCost.name)).all()
+
+        # Reading doesn't end the transaction
+        self.assertNotIn("new", names())
+
+        with DBSession(self.engine) as other:
+            other.add(FixedCost(name="new", cost=Decimal(1)))
+            other.commit()
+
+        self.assertIn("new", names())
 
     def test_empty_database_is_refused(self):
         with self.assertRaisesRegex(DBSchemaError, "alembic upgrade head"):

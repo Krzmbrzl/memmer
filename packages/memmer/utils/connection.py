@@ -226,7 +226,13 @@ def _open_session(
         database=params.database,
     )
 
-    engine = create_engine(url=connection_url, echo=enable_sql_echo)
+    # Reading doesn't end a transaction, and MySQL's default isolation level would
+    # keep showing the data as of the first read, hiding what others commit
+    options = {}
+    if params.db_backend == DBBackend.MySQL:
+        options["isolation_level"] = "READ COMMITTED"
+
+    engine = create_engine(url=connection_url, echo=enable_sql_echo, **options)
 
     if is_sqlite:
         # SQLite doesn't enable FK support by default (for backwards compatibility reasons)
