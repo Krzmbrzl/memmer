@@ -22,6 +22,7 @@ from memmer.orm import (
     Session,
     Trainer,
 )
+from memmer.queries import Rule, default_discount_rules, load_rules
 from memmer.utils.schema import downgrade_schema, upgrade_schema
 
 from tests.db_backends import DatabaseTestCase
@@ -118,6 +119,16 @@ class TestMigrationsSQLite(DatabaseTestCase):
             hourly.members = [session.get_one(Member, 1)]
             session.add(hourly)
             session.commit()
+
+    def test_upgrade_adds_default_discount_rules(self):
+        upgrade_schema(self.engine)
+
+        with DBSession(self.engine) as session:
+            stored = [{**vars(rule), "id": None} for rule in load_rules(session)]
+
+        self.assertEqual(
+            stored, [vars(Rule.from_row(row)) for row in default_discount_rules()]
+        )
 
     def test_upgrade_adds_hourly_rate(self):
         self.create_pre_migration_database()

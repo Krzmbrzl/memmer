@@ -56,9 +56,8 @@ from memmer.utils import (
 )
 from memmer.queries import (
     get_relatives,
-    compute_monthly_fee,
-    compute_discount,
-    get_relatives,
+    evaluate_monthly_fee,
+    get_assigned_rule_ids,
     set_relatives,
 )
 
@@ -794,13 +793,13 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
         if not overwrite:
             self.__fee_related_data_changed.emit()
 
-    def __update_monthly_fee(self, base_fee: Decimal, discount: Decimal):
-        self.base_fee_label.setText(f"{base_fee:.2f}€")
-        self.discount_label.setText(f"{int(100 * discount):3d}%")
+    def __update_monthly_fee(self, gross_fee: Decimal, fee: Decimal):
+        percentage = 100 * fee / gross_fee if gross_fee else Decimal(100)
+
+        self.base_fee_label.setText(f"{gross_fee:.2f}€")
+        self.discount_label.setText(f"{percentage:3.0f}%")
 
         if not self.monthly_fee_overwrite_checkbox.isChecked():
-            fee = base_fee * discount
-
             self.monthly_fee_edit.setValue(float(fee))
 
     def __recompute_monthly_fee(self):
@@ -865,19 +864,14 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
             dummy.trained_sessions = [Session(id=sid) for sid in trained_session_ids]
             dummy.relatives = relatives  # type: ignore
 
-            fee = compute_monthly_fee(
-                session=session,
-                member=dummy,
-                apply_discounts=False,
-                target_date=target_date,
-            )
-            discount = compute_discount(
+            result = evaluate_monthly_fee(
                 session=session,
                 member=dummy,
                 target_date=target_date,
                 member_id=member_id,
+                assigned_rule_ids=get_assigned_rule_ids(session, member_id),
             )
-            return (fee, discount)
+            return (result.gross, result.total)
 
         self.db().submit(
             compute,

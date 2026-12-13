@@ -34,7 +34,7 @@ from memmer.queries import (
     get_fixed_cost,
     compute_monthly_fee,
     compute_total_fee,
-    compute_discount,
+    default_discount_rules,
     collect_fee_breakdown,
 )
 from memmer import (
@@ -155,6 +155,7 @@ class TestOperations(unittest.TestCase):
                 FixedCost(name=BasicFeeTrainersKey, cost=1),
             ]
             session.add_all(fixed_costs)
+            session.add_all(default_discount_rules())
 
             session.commit()
 
@@ -288,28 +289,26 @@ class TestOperations(unittest.TestCase):
         with self.Session() as session:
             sally, sam, _, _, _ = get_users(session)
 
-            sally_discount = compute_discount(
-                session, self.make_transient(session, sally), datetime.date.today(), sally.id
-            )
-            sam_discount = compute_discount(
-                session, self.make_transient(session, sam), datetime.date.today(), sam.id
-            )
+            def preview(member, **kwargs):
+                return compute_monthly_fee(
+                    session, self.make_transient(session, member), **kwargs
+                )
+
+            youth_base_fee = get_fixed_cost(session, BasicFeeYouthsKey)
+            sally_fee = preview(sally, member_id=sally.id)
+            sam_fee = preview(sam, member_id=sam.id)
 
             # The preview must match the persisted computation: exactly one pays
             # fully and both views agree on which one.
-            self.assertEqual({sally_discount, sam_discount}, {Decimal(1), Decimal("0.5")})
-            paid_full = sally if sally_discount == Decimal(1) else sam
-            self.assertEqual(
-                compute_monthly_fee(session, paid_full),
-                get_fixed_cost(session, BasicFeeYouthsKey),
-            )
+            self.assertEqual({sally_fee, sam_fee}, {youth_base_fee, youth_base_fee / 2})
+            paid_full = sally if sally_fee == youth_base_fee else sam
+            self.assertEqual(compute_monthly_fee(session, paid_full), youth_base_fee)
 
             # A brand-new member (no id yet) yields to the persisted sibling.
             new_member = self.make_transient(session, sally)
             new_member.relatives = [sally]
             self.assertEqual(
-                compute_discount(session, new_member, datetime.date.today()),
-                Decimal("0.5"),
+                compute_monthly_fee(session, new_member), youth_base_fee / 2
             )
 
     def test_total_fee_calculation(self):

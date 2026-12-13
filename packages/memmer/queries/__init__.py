@@ -7,10 +7,19 @@ from .relations import (
     set_relatives,
 )
 from .fixed_costs import get_fixed_cost
+from .discounts import (
+    Rule,
+    load_rules,
+    default_discount_rules,
+    get_assigned_rule_ids,
+    parse_percentages,
+    format_percentages,
+)
 from .fees import (
     compute_monthly_fee,
     compute_total_fee,
-    compute_discount,
+    evaluate_monthly_fee,
+    MonthlyFee,
     get_session_fee,
     compute_hourly_fee,
     collect_fee_breakdown,

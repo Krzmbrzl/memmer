@@ -16,7 +16,7 @@ from typing import Callable, List, Tuple
 
 from decimal import Decimal
 
-from .fees import FeeBreakdown
+from .fees import FeeBreakdown, FeeComponent
 
 # Source label; translated via the injected callable. Course and one-time-fee
 # names are database text and are never translated.
@@ -34,8 +34,14 @@ def _money(amount: Decimal) -> str:
 
 
 def _percent(ratio: Decimal) -> str:
-    percent = ratio * 100
-    return "{:.0f}%".format(percent)
+    percent = "{:.2f}".format(ratio * 100).rstrip("0").rstrip(".")
+    return "{}%".format(percent)
+
+
+def _reduced(component: FeeComponent) -> str:
+    if component.ratio == 1:
+        return _money(component.base_amount)
+    return "{} * {}".format(_percent(component.ratio), _money(component.base_amount))
 
 
 def _parenthesize(text: str) -> str:
@@ -72,16 +78,10 @@ def format_fee_summary(
             monthly.append((0, _money(component.amount), ""))
         elif component.kind == "base":
             monthly.append(
-                (0, _money(component.amount), _parenthesize(translate(BASE_FEE_LABEL)))
+                (0, _reduced(component), _parenthesize(translate(BASE_FEE_LABEL)))
             )
         elif component.kind == "session":
-            if component.ratio == 1:
-                value = _money(component.base_amount)
-            else:
-                value = "{} * {}".format(
-                    _percent(component.ratio), _money(component.base_amount)
-                )
-            monthly.append((1, value, _parenthesize(component.label)))
+            monthly.append((1, _reduced(component), _parenthesize(component.label)))
         elif component.kind == "onetime":
             onetime.append((2, _money(component.amount), _parenthesize(component.label)))
 
