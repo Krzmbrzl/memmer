@@ -5,6 +5,7 @@
 # LICENSE file at the root of the source tree or at
 # <https://github.com/Krzmbrzl/memmer/blob/main/LICENSE>.
 
+import datetime
 import unittest
 from dataclasses import replace
 
@@ -23,7 +24,13 @@ def _student() -> Rule:
 
 class TestDiscountDialogs(GuiTestCase):
     def populate(self, session):
-        member = new_member("Ada")
+        member = new_member(
+            "Ada",
+            sepa_mandate_date=datetime.date(2020, 1, 1),
+            iban="DE02700100800030876808",
+            bic="PBNKDEFF",
+            account_owner="Ada",
+        )
         rule = _student().to_row()
         session.add_all([member, rule])
         session.flush()
@@ -168,6 +175,10 @@ class TestDiscountDialogs(GuiTestCase):
     def test_preview_follows_the_draft(self):
         self.settle()
         self.assertEqual(self.dialog.changes_tree.topLevelItemCount(), 0)
+        self.dialog.show_discounted_checkbox.setChecked(True)
+        self.assertEqual(self.dialog.changes_tree.topLevelItemCount(), 1)
+        self.assertIn("2.50€ (50.0%)", self.dialog.summary_label.text())
+        self.dialog.show_discounted_checkbox.setChecked(False)
 
         self.select("Student")
         self.dialog.remove_button.click()
@@ -177,8 +188,8 @@ class TestDiscountDialogs(GuiTestCase):
         self.assertEqual(tree.topLevelItemCount(), 1)
         item = tree.topLevelItem(0)
         self.assertEqual(
-            [item.text(column) for column in range(5)],
-            ["Test, Ada", "2.50€", "5.00€", "+2.50€", "Student"],
+            [item.text(column) for column in range(6)],
+            ["Test, Ada", "5.00€", "2.50€", "5.00€", "+2.50€", "Student"],
         )
         self.assertIn("1 pay more", self.dialog.summary_label.text())
 

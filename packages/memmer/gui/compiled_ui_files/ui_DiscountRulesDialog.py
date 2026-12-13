@@ -15,10 +15,10 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QDateEdit, QDialog, QGroupBox,
-    QHBoxLayout, QHeaderView, QLabel, QPushButton,
-    QSizePolicy, QSpacerItem, QTreeWidget, QTreeWidgetItem,
-    QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDateEdit, QDialog,
+    QGroupBox, QHBoxLayout, QHeaderView, QLabel,
+    QPushButton, QSizePolicy, QSpacerItem, QTreeWidget,
+    QTreeWidgetItem, QVBoxLayout, QWidget)
 
 class Ui_DiscountRulesDialog(object):
     def setupUi(self, DiscountRulesDialog):
@@ -93,6 +93,11 @@ class Ui_DiscountRulesDialog(object):
 
         self.preview_layout.addWidget(self.summary_label)
 
+        self.show_discounted_checkbox = QCheckBox(self.preview_group)
+        self.show_discounted_checkbox.setObjectName(u"show_discounted_checkbox")
+
+        self.preview_layout.addWidget(self.show_discounted_checkbox)
+
         self.changes_tree = QTreeWidget(self.preview_group)
         self.changes_tree.setObjectName(u"changes_tree")
         self.changes_tree.setRootIsDecorated(False)
@@ -143,13 +148,15 @@ class Ui_DiscountRulesDialog(object):
         self.date_label.setText(QCoreApplication.translate("DiscountRulesDialog", u"Collection date", None))
         self.date_edit.setDisplayFormat(QCoreApplication.translate("DiscountRulesDialog", u"dd.MM.yyyy", None))
         self.summary_label.setText("")
+        self.show_discounted_checkbox.setText(QCoreApplication.translate("DiscountRulesDialog", u"Also list unaffected members who get a discount", None))
         ___qtreewidgetitem1 = self.changes_tree.headerItem()
-        ___qtreewidgetitem1.setText(6, QCoreApplication.translate("DiscountRulesDialog", u"In the collection", None))
-        ___qtreewidgetitem1.setText(5, QCoreApplication.translate("DiscountRulesDialog", u"Discounts after", None))
-        ___qtreewidgetitem1.setText(4, QCoreApplication.translate("DiscountRulesDialog", u"Discounts before", None))
-        ___qtreewidgetitem1.setText(3, QCoreApplication.translate("DiscountRulesDialog", u"Difference", None))
-        ___qtreewidgetitem1.setText(2, QCoreApplication.translate("DiscountRulesDialog", u"Fee after", None))
-        ___qtreewidgetitem1.setText(1, QCoreApplication.translate("DiscountRulesDialog", u"Fee before", None))
+        ___qtreewidgetitem1.setText(7, QCoreApplication.translate("DiscountRulesDialog", u"In the collection", None))
+        ___qtreewidgetitem1.setText(6, QCoreApplication.translate("DiscountRulesDialog", u"Discounts after", None))
+        ___qtreewidgetitem1.setText(5, QCoreApplication.translate("DiscountRulesDialog", u"Discounts before", None))
+        ___qtreewidgetitem1.setText(4, QCoreApplication.translate("DiscountRulesDialog", u"Difference", None))
+        ___qtreewidgetitem1.setText(3, QCoreApplication.translate("DiscountRulesDialog", u"Fee after", None))
+        ___qtreewidgetitem1.setText(2, QCoreApplication.translate("DiscountRulesDialog", u"Fee before", None))
+        ___qtreewidgetitem1.setText(1, QCoreApplication.translate("DiscountRulesDialog", u"Without discounts", None))
         ___qtreewidgetitem1.setText(0, QCoreApplication.translate("DiscountRulesDialog", u"Member", None))
         self.cancel_button.setText(QCoreApplication.translate("DiscountRulesDialog", u"Cancel", None))
         self.save_button.setText(QCoreApplication.translate("DiscountRulesDialog", u"Save", None))

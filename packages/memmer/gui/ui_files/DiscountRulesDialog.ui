@@ -138,6 +138,13 @@
        </widget>
       </item>
       <item>
+       <widget class="QCheckBox" name="show_discounted_checkbox">
+        <property name="text">
+         <string>Also list unaffected members who get a discount</string>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QTreeWidget" name="changes_tree">
         <property name="rootIsDecorated">
          <bool>false</bool>
@@ -148,6 +155,11 @@
         <column>
          <property name="text">
           <string>Member</string>
+         </property>
+        </column>
+        <column>
+         <property name="text">
+          <string>Without discounts</string>
          </property>
         </column>
         <column>

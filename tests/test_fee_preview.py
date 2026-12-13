@@ -73,7 +73,8 @@ class TestFeePreview(unittest.TestCase):
         preview = self.preview([], [])
 
         self.assertEqual((preview.total_before, preview.total_after), (20, 20))
-        self.assertEqual(preview.changes, [])
+        self.assertEqual(preview.members, [])
+        self.assertEqual(preview.total_undiscounted, 20)
 
     def test_affected_members(self):
         seniors = Rule("Seniors", parse_percentages("50"), min_age=65)
@@ -93,6 +94,18 @@ class TestFeePreview(unittest.TestCase):
             ],
         )
         self.assertEqual((preview.paying_more, preview.paying_less), (0, 2))
+
+        self.assertEqual((preview.discounted_before, preview.discounted_after), (0, 2))
+
+        unchanged = self.preview([seniors], [seniors])
+        self.assertEqual(unchanged.changes, [])
+        self.assertEqual(
+            [(m.name, m.undiscounted, m.after) for m in unchanged.members],
+            [("Test, Cash", 10, 5), ("Test, Old", 10, 5)],
+        )
+        self.assertEqual(
+            (unchanged.total_undiscounted, unchanged.total_after), (20, 15)
+        )
 
         removed = self.preview([seniors], [])
         self.assertEqual((removed.paying_more, removed.paying_less), (2, 0))

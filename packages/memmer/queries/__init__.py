@@ -29,7 +29,7 @@ from .fees import (
 )
 from .maintenance import clear_outdated_entries, archive_onetimecosts
 from .fee_summary import format_fee_summary
-from .fee_preview import preview_rule_changes, FeePreview, FeeChange
+from .fee_preview import preview_rule_changes, FeePreview, MemberFees
 from .tally import (
     create_sepa_payment_initiation_message_object,
     serialize_sepa_message,

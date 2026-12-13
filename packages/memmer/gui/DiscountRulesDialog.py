@@ -54,6 +54,7 @@ class DiscountRulesDialog(MemmerDialog, Ui_DiscountRulesDialog):
         self.rules_tree.itemActivated.connect(lambda *_: self.__edit_triggered())
         self.rules_tree.itemSelectionChanged.connect(self.__selection_changed)
         self.date_edit.dateChanged.connect(lambda _: self.__update_preview())
+        self.show_discounted_checkbox.toggled.connect(lambda _: self.__show_members())
 
     def __init_state(self):
         def load(sql_session):
@@ -65,6 +66,7 @@ class DiscountRulesDialog(MemmerDialog, Ui_DiscountRulesDialog):
 
         # Counts the previews requested, to recognize outdated results
         self.__preview_request = 0
+        self.__preview: Optional[FeePreview] = None
 
         today = datetime.date.today()
         year, month = suggested_collection_month(today)
@@ -122,6 +124,7 @@ class DiscountRulesDialog(MemmerDialog, Ui_DiscountRulesDialog):
         collection_date = self.date_edit.date().toPython()
         assert isinstance(collection_date, datetime.date)
 
+        self.__preview = None
         self.summary_label.setText(self.tr("Calculating…"))
         self.changes_tree.clear()
 
@@ -150,6 +153,16 @@ class DiscountRulesDialog(MemmerDialog, Ui_DiscountRulesDialog):
         def change(amount: Decimal) -> str:
             return "{:+.2f}€".format(amount)
 
+        def reduction(total: Decimal) -> str:
+            """What discounts take off the undiscounted total"""
+            amount = preview.total_undiscounted - total
+            share = (
+                100 * amount / preview.total_undiscounted
+                if preview.total_undiscounted
+                else Decimal(0)
+            )
+            return "{} ({:.1f}%)".format(money(amount), share)
+
         lines = [
             self.tr(
                 "Collection total without one-time fees: "
@@ -158,6 +171,17 @@ class DiscountRulesDialog(MemmerDialog, Ui_DiscountRulesDialog):
                 before=money(preview.total_before),
                 after=money(preview.total_after),
                 difference=change(preview.difference),
+            ),
+            self.tr(
+                "Without any discounts it would be {total}. Discounts reduce "
+                "that by {before} now and by {after} after the change."
+            ).format(
+                total=money(preview.total_undiscounted),
+                before=reduction(preview.total_before),
+                after=reduction(preview.total_after),
+            ),
+            self.tr("Members with a discount: {before} → {after}").format(
+                before=preview.discounted_before, after=preview.discounted_after
             ),
             self.tr(
                 "Members affected: {count} ({more} pay more, {less} pay less)"
@@ -176,14 +200,28 @@ class DiscountRulesDialog(MemmerDialog, Ui_DiscountRulesDialog):
             )
         self.summary_label.setText("\n".join(lines))
 
-        for current in preview.changes:
+        self.__preview = preview
+        self.__show_members()
+
+    def __show_members(self):
+        self.changes_tree.clear()
+        preview = self.__preview
+        if preview is None:
+            return
+
+        def money(amount: Decimal) -> str:
+            return "{:.2f}€".format(amount)
+
+        show_all = self.show_discounted_checkbox.isChecked()
+        for current in preview.members if show_all else preview.changes:
             QTreeWidgetItem(
                 self.changes_tree,
                 [
                     current.name,
+                    money(current.undiscounted),
                     money(current.before),
                     money(current.after),
-                    change(current.difference),
+                    "{:+.2f}€".format(current.difference),
                     ", ".join(current.rules_before),
                     ", ".join(current.rules_after),
                     (
