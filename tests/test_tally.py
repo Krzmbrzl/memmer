@@ -91,6 +91,19 @@ class TestTallyAssembly(unittest.TestCase):
             self.assertIn("Sally", billed)
             self.assertIn("Sam", billed)
 
+    def test_negative_one_time_fees_are_refused(self):
+        with self.Session() as session:
+            dirk = self.__get(session, "Dirk")
+            dirk.sepa_mandate_date = datetime.date(2020, 1, 1)
+            dirk.iban = "DE02700100800030876808"
+            dirk.bic = "PBNKDEFF"
+            dirk.account_owner = "Dirk"
+            dirk.one_time_fees = [OneTimeFee(reason="Credit", amount=Decimal(-100))]
+            session.flush()
+
+            with self.assertRaisesRegex(RuntimeError, "Nowitzki"):
+                assemble_monthly_fee_assets(session, datetime.date.today())
+
 
 if __name__ == "__main__":
     unittest.main()

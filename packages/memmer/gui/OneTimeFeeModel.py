@@ -202,7 +202,7 @@ class OneTimeFeeModel(QAbstractTableModel):
                 if col == OneTimeFeeModel.Column.Reason and len(value) > 0:
                     self.add_fee(reason=value, amount=Decimal(0))
                     return True
-                elif col == OneTimeFeeModel.Column.Amount and Decimal(value) != 0:
+                elif col == OneTimeFeeModel.Column.Amount and Decimal(value) > 0:
                     # The reason has to be entered afterwards
                     self.add_fee(reason="", amount=Decimal(value))
                     return True
@@ -226,7 +226,10 @@ class OneTimeFeeModel(QAbstractTableModel):
 
                     return True
                 elif col == OneTimeFeeModel.Column.Amount:
-                    self.fees[row].amount = Decimal(value)
+                    amount = Decimal(value)
+                    if amount < 0:
+                        return False
+                    self.fees[row].amount = amount
                     self.dataChanged.emit(idx, idx)
                     return True
         except InvalidOperation:
@@ -249,8 +252,8 @@ class OneTimeFeeAmountDelegate(QStyledItemDelegate):
     ) -> QWidget:
         editor = QDoubleSpinBox(parent)
         editor.setDecimals(2)
-        # Negative amounts are credits
-        editor.setRange(-9999.99, 9999.99)
+        # Zero stays possible here, as that's what a not yet filled-in entry has
+        editor.setRange(0, 9999.99)
         editor.setSuffix(" €")
         return editor
 

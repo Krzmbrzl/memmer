@@ -1043,16 +1043,11 @@
     </message>
     <message>
         <location line="+7"/>
-        <source>The fee &apos;{reason}&apos; is 0 € and has no effect</source>
+        <source>The fee &apos;{reason}&apos; must be more than 0 €</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>The fee &apos;{reason}&apos; is negative and will be credited</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+10"/>
+        <location line="+11"/>
         <source>Please select the gender</source>
         <translation type="unfinished"></translation>
     </message>

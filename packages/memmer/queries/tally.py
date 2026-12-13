@@ -224,6 +224,19 @@ def assemble_monthly_fee_assets(
 
     assets: List[Asset] = []
 
+    # Credits can no longer be entered, but may be left from before. They would
+    # never be used up and thereby exempt the member from all further fees.
+    credited = [
+        "{}, {}".format(member.last_name, member.first_name)
+        for member in members
+        if any(fee.amount < 0 for fee in member.one_time_fees)
+    ]
+    if credited:
+        raise RuntimeError(
+            "One-time fees can't be negative. Please remove them for: "
+            + "; ".join(credited)
+        )
+
     total_members = len(members)
     for processed, current_member in enumerate(members, start=1):
         if translate is not None:

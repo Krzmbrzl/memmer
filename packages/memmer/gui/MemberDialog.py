@@ -490,17 +490,11 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                     )
                 )
         for fee in model.get_fees():
-            if fee.amount == 0:
-                return warning(
-                    self.tr("The fee '{reason}' is 0 € and has no effect").format(
+            if fee.amount <= 0:
+                return error(
+                    self.tr("The fee '{reason}' must be more than 0 €").format(
                         reason=fee.reason
                     )
-                )
-            if fee.amount < 0:
-                return warning(
-                    self.tr(
-                        "The fee '{reason}' is negative and will be credited"
-                    ).format(reason=fee.reason)
                 )
         return None
 
@@ -714,7 +708,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                 return fee.cost if fee is not None else None
 
             admission_fee = self.db().run_sync(fetch_admission_fee)
-            if admission_fee is not None:
+            if admission_fee is not None and admission_fee > 0:
                 model = self.one_time_fees_table.model()
                 assert isinstance(model, OneTimeFeeModel)
                 model.add_fee(reason=self.tr("Admission fee"), amount=admission_fee)
