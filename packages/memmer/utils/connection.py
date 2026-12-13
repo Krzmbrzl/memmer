@@ -16,6 +16,7 @@ from sqlalchemy import URL, create_engine, event
 from sshtunnel import SSHTunnelForwarder
 
 from .config import MemmerConfig, DBBackend, ConnectType, load_config
+from .schema import check_schema
 from .session import register_session_for_uncommitted_state_tracking
 
 
@@ -160,8 +161,16 @@ class DBConnectionError(RuntimeError):
     pass
 
 
+class DBSchemaError(DBConnectionError):
+    """Exception thrown if the database doesn't have the expected schema version"""
+
+    pass
+
+
 def connect(
-    params: ConnectionParameter, enable_sql_echo: bool = False
+    params: ConnectionParameter,
+    enable_sql_echo: bool = False,
+    verify_schema: bool = True,
 ) -> Tuple[Session, Optional[SSHTunnelForwarder]]:
     tunnel: Optional[SSHTunnelForwarder] = None
     address = params.address
@@ -199,6 +208,14 @@ def connect(
         connection.close()
     except DBAPIError as e:
         raise DBConnectionError(f"{e.orig}" if e.orig is not None else f"{e}")
+
+    if verify_schema:
+        problem = check_schema(engine)
+        if problem is not None:
+            engine.dispose()
+            if tunnel is not None:
+                tunnel.stop()
+            raise DBSchemaError(problem)
 
     session = Session(bind=engine)
 
@@ -241,6 +258,7 @@ def interactive_connect(
     params: Optional[ConnectionParameter] = None,
     interacter: InteractionProvider = CLIInteractionProvider(),
     enable_sql_echo: bool = False,
+    verify_schema: bool = True,
 ) -> Tuple[Session, Optional[SSHTunnelForwarder]]:
     if params is None:
         config = load_config()
@@ -260,4 +278,6 @@ def interactive_connect(
         if params.ssh_tunnel.key is None:
             params.ssh_tunnel.password = interacter.query_password("SSH password:")
 
-    return connect(params=params, enable_sql_echo=enable_sql_echo)
+    return connect(
+        params=params, enable_sql_echo=enable_sql_echo, verify_schema=verify_schema
+    )

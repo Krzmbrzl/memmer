@@ -81,7 +81,7 @@ def run_migrations() -> None:
         return
 
     params = ConnectionParameter.from_config(load_config())
-    session, tunnel = interactive_connect(params=params)
+    session, tunnel = interactive_connect(params=params, verify_schema=False)
 
     try:
         engine = session.get_bind()

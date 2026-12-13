@@ -49,8 +49,16 @@ connection_url = sqlalchemy.engine.URL.create(
 ```bash
 python3 -m pip install -r ./requirements.txt
 ```
-7. Additionally, install `psycopg2` via `python3 -m pip install psycopg2` - this is the PostgreSQL-specific database driver
+7. Additionally, install the PostgreSQL-specific database driver: `python3 -m pip install "psycopg[binary]"` (for SQLAlchemy 2.0, install
+   `psycopg2` instead)
 8. Execute the script via `python3 bin/create_database.py` in order to have all necessary tables created for you
+
+### MySQL / MariaDB
+
+MySQL 8.0.16 or MariaDB 10.2 (or newer) are needed. Create a user and an empty database, install the driver via
+`python3 -m pip install mysqlclient` and then proceed as for PostgreSQL (from step 5 on) with `drivername="mysql"`.
+
+### Connecting
 
 Now you are ready to connect to your database via the GUI. If the database lives on a remote host, it is recommended to use an SSH tunnel as that
 doesn't require to open up the database to the internet itself. Instead, the client will authenticate via SSH (which is most conveniently achieved by
@@ -61,3 +69,16 @@ passwords into the GUI:
 1. The password for authenticating the _database-intern_ user 
 2. The password for authenticating the _remote host_ user via SSH
 
+## Upgrading
+
+A new version of memmer may require a new database schema. In that case, memmer refuses to connect to the database. To upgrade it
+
+1. **Back up your database.** MySQL can't roll back schema changes, so a failed upgrade may otherwise leave it in an unusable state.
+2. Make sure that nobody else is using the database.
+3. Run the following from the root of the repository
+```bash
+alembic upgrade head
+```
+
+This upgrades the database that memmer's configuration file points to, which is the one that the GUI has been connected to last. See
+[here](packages/memmer/migrations/README) for details.

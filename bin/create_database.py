@@ -6,7 +6,8 @@ import sqlalchemy
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from memmer.orm import Base, FixedCost, Setting
+from memmer.orm import FixedCost, Setting
+from memmer.utils.schema import upgrade_schema
 from memmer import (
     AdmissionFeeKey,
     BasicFeeAdultsKey,
@@ -26,7 +27,7 @@ def main():
     print(connection_url)
     engine = create_engine(connection_url, echo=True)
 
-    Base.metadata.create_all(engine)
+    upgrade_schema(engine)
 
     with Session(bind=engine) as session:
         session.add_all(
