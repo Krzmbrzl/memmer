@@ -9,7 +9,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from memmer.utils.config import DBBackend, MemmerConfig, load_config, save_config
+from memmer.utils.config import (
+    ConfigKey,
+    DBBackend,
+    MemmerConfig,
+    load_config,
+    save_config,
+)
 from memmer.utils.connection import ConnectionParameter, SSHTunnelParameter
 
 
@@ -44,6 +50,19 @@ class TestConnectionSettings(unittest.TestCase):
         config = ConnectionParameter.to_config(_parameters())
 
         self.assertIsNone(self.reload(_parameters(tunnel=False), config).ssh_tunnel)
+
+    def test_ssh_agent_setting_is_kept(self):
+        for use_agent in (False, True):
+            restored = self.reload(_parameters(use_agent=use_agent))
+
+            assert restored.ssh_tunnel is not None
+            self.assertIs(restored.ssh_tunnel.use_agent, use_agent)
+
+    def test_booleans_stored_as_text_are_read(self):
+        config = MemmerConfig()
+        for text, value in (("False", False), ("True", True)):
+            config[ConfigKey.SSH_USE_AGENT] = text
+            self.assertIs(config.ssh_use_agent, value)
 
 
 if __name__ == "__main__":

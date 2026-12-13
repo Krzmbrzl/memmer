@@ -72,6 +72,9 @@ class MemmerConfig:
 
         if value is None or value == "":
             value = None
+        elif expected_type is bool and isinstance(value, str):
+            # bool("False") would be True
+            value = value == "True"
         else:
             value = expected_type(value)
 
@@ -117,7 +120,6 @@ def load_config(config_path: Path = default_config_path) -> MemmerConfig:
             raise RuntimeError(f"Config file at '{config_path}' is malformed: {e}")
 
     config = MemmerConfig()
-    config_types = get_type_hints(config)
 
     for key in ConfigKey:
         json_key = key.value
@@ -126,19 +128,8 @@ def load_config(config_path: Path = default_config_path) -> MemmerConfig:
         if not json_key in config_json:
             continue
 
-        value = config_json[json_key]
-        expected_type = config_types[member_name]
-
-        args = get_args(expected_type)
-        assert len(args) == 2
-        args = [x for x in args if x is not type(None)]
-        assert len(args) == 1
-        expected_type = args[0]
-
-        if value != None and value != "":
-            config[key] = expected_type(value)
-        else:
-            config[key] = None
+        # Converts to the member's type
+        config[key] = config_json[json_key]
 
     return migrate_config(config, config_json)
 
@@ -153,6 +144,8 @@ def save_config(config: MemmerConfig, config_path: Path = default_config_path):
 
         if value is None:
             json_config[json_key] = None
+        elif isinstance(value, bool):
+            json_config[json_key] = value
         elif isinstance(value, Enum):
             json_config[json_key] = value.value
         else:
