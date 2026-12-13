@@ -216,17 +216,17 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>By session, most expensive first; the last one repeats. For example 100, 75, 0.</source>
+        <source>By session, most expensive first; the last one repeats. For example 100; 75; 0.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+4"/>
-        <source>By weekly hour of the sessions charged by the hour; the last one repeats. For example 100, 100, 50.</source>
+        <source>By weekly hour of the sessions charged by the hour; the last one repeats. For example 100; 100; 50.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+4"/>
-        <source>By family member, highest fee first; the last one repeats. For example 100, 50.</source>
+        <source>By family member, highest fee first; the last one repeats. For example 100; 50.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -240,8 +240,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+11"/>
-        <source>Please enter percentages from 0 to 100, separated by commas</source>
+        <location line="+13"/>
+        <source>Please enter percentages from 0 to 100, separated by semicolons</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

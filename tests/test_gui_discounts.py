@@ -99,6 +99,24 @@ class TestDiscountDialogs(GuiTestCase):
             [(65, "General")],
         )
 
+    def test_decimal_comma(self):
+        self.dialog.add_button.click()
+        editor = self.editor()
+        editor.name_edit.setText("Odd")
+
+        for text, expected in (
+            ("87,5", "87.5"),
+            ("100; 87,5 %; 0", "100,87.5,0"),
+            ("12.5;50", "12.5,50"),
+        ):
+            editor.percentages_edit.setText(text)
+            self.assertEqual(editor.rule().percentages, parse_percentages(expected))
+
+        # Commas don't separate percentages
+        editor.percentages_edit.setText("100, 75, 0")
+        editor.ok_button.click()
+        self.assertTrue(editor.isVisible())
+
     def test_invalid_input_is_refused(self):
         self.dialog.add_button.click()
         editor = self.editor()

@@ -74,7 +74,7 @@ class DiscountRuleDialog(MemmerDialog, Ui_DiscountRuleDialog):
         self.assigned_checkbox.setChecked(rule.assigned_only)
 
         self.percentages_edit.setText(
-            format_percentages(rule.percentages).replace(",", ", ")
+            format_percentages(rule.percentages).replace(",", "; ")
         )
 
         for spin, name in self.__optional_spins():
@@ -106,15 +106,15 @@ class DiscountRuleDialog(MemmerDialog, Ui_DiscountRuleDialog):
             RankBy.Nothing: self.tr("For example 80 for a discount of 20%."),
             RankBy.Sessions: self.tr(
                 "By session, most expensive first; the last one repeats. "
-                "For example 100, 75, 0."
+                "For example 100; 75; 0."
             ),
             RankBy.Hours: self.tr(
                 "By weekly hour of the sessions charged by the hour; the last one "
-                "repeats. For example 100, 100, 50."
+                "repeats. For example 100; 100; 50."
             ),
             RankBy.Family: self.tr(
                 "By family member, highest fee first; the last one repeats. "
-                "For example 100, 50."
+                "For example 100; 50."
             ),
         }
         self.percentages_hint_label.setText(hints[ranking])
@@ -142,14 +142,16 @@ class DiscountRuleDialog(MemmerDialog, Ui_DiscountRuleDialog):
         return None
 
     def __percentages(self) -> Tuple[Decimal, ...]:
-        return parse_percentages(self.percentages_edit.text())
+        # Semicolons separate them, so that a decimal comma can be used
+        entries = self.percentages_edit.text().split(";")
+        return parse_percentages(",".join(x.replace(",", ".") for x in entries))
 
     def __check_percentages(self) -> Optional[Issue]:
         try:
             values = self.__percentages()
         except ValueError:
             return error(
-                self.tr("Please enter percentages from 0 to 100, separated by commas")
+                self.tr("Please enter percentages from 0 to 100, separated by semicolons")
             )
         # The database's limit
         if len(format_percentages(values)) > 255:

@@ -102,7 +102,7 @@ class DiscountRulesDialog(MemmerDialog, Ui_DiscountRulesDialog):
                 [
                     rule.name,
                     rule.group_name,
-                    ", ".join("{:f}%".format(p) for p in rule.percentages),
+                    "; ".join("{:f}%".format(p) for p in rule.percentages),
                     self.__ranking_text(rule.rank_by),
                     self.__parts_text(rule),
                     self.__conditions_text(rule),
