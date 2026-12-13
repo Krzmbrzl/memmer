@@ -3,7 +3,7 @@
 # LICENSE file at the root of the source tree or at
 # <https://github.com/Krzmbrzl/memmer/blob/main/LICENSE>.
 
-from typing import Any, List, Sequence
+from typing import Any, List, Optional, Sequence
 
 from datetime import date, datetime
 
@@ -13,14 +13,18 @@ from sqlalchemy import Select, or_
 
 
 def active_members(
-    members: Sequence[Member], target_date: date = datetime.now().date()
+    members: Sequence[Member], target_date: Optional[date] = None
 ) -> List[Member]:
     """The members active at ``target_date`` (the list companion to
     :func:`is_active`): a member who has already entered and not yet exited."""
     return [member for member in members if is_active(member, target_date)]
 
 
-def is_active(member: Member, target_date: date = datetime.now().date()) -> bool:
+def is_active(member: Member, target_date: Optional[date] = None) -> bool:
+    # Not a default argument, as that would be evaluated only once
+    if target_date is None:
+        target_date = datetime.now().date()
+
     if member.entry_date > target_date:
         # No member yet
         return False

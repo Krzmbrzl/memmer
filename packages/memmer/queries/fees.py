@@ -203,7 +203,7 @@ def evaluate_monthly_fee(
     session: Session,
     member: morm.Member,
     apply_discounts: bool = True,
-    target_date: date = datetime.now().date(),
+    target_date: Optional[date] = None,
     rules: Optional[Sequence[Rule]] = None,
     member_id: Optional[int] = None,
     assigned_rule_ids: Optional[AbstractSet[int]] = None,
@@ -216,6 +216,9 @@ def evaluate_monthly_fee(
     unsaved member the GUI previews), whose own ``id`` isn't populated. Pass
     ``member_id`` so that family discounts rank it as its persisted self, and
     ``assigned_rule_ids`` for the rules assigned to it."""
+
+    if target_date is None:
+        target_date = datetime.now().date()
 
     if member.exit_date is not None and member.exit_date <= target_date:
         return MonthlyFee()
@@ -333,7 +336,7 @@ def compute_monthly_fee(
     session: Session,
     member: morm.Member,
     apply_discounts: bool = True,
-    target_date: date = datetime.now().date(),
+    target_date: Optional[date] = None,
     record: Optional[Callable[[FeeComponent], None]] = None,
     rules: Optional[Sequence[Rule]] = None,
     member_id: Optional[int] = None,
@@ -366,7 +369,7 @@ def compute_monthly_fee(
 def compute_total_fee(
     session: Session,
     member: morm.Member,
-    target_date: date = datetime.now().date(),
+    target_date: Optional[date] = None,
     record: Optional[Callable[[FeeComponent], None]] = None,
 ) -> Decimal:
     """Computes the current fee of the given member. The total fee consists of the
@@ -398,7 +401,7 @@ def compute_total_fee(
 def collect_fee_breakdown(
     session: Session,
     member: morm.Member,
-    target_date: date = datetime.now().date(),
+    target_date: Optional[date] = None,
 ) -> FeeBreakdown:
     """Returns the itemized breakdown behind the member's total fee.
 
