@@ -15,6 +15,7 @@ from memmer.utils import (
     DBBackend,
     ConnectType,
     ConnectionParameter,
+    DBSchemaError,
     SSHTunnelParameter,
     connect,
 )
@@ -63,6 +64,8 @@ def connect_type_to_index(connect_type: ConnectType) -> int:
 
 class ConnectWidget(MemmerWidget, Ui_ConnectWidget):
     connected = Signal()
+    # Carries the ConnectionParameter that reached a database
+    connection_verified = Signal(object)
 
     @property
     def connection_parameter(self) -> ConnectionParameter:
@@ -372,9 +375,14 @@ class ConnectWidget(MemmerWidget, Ui_ConnectWidget):
             return connect(params=params, enable_sql_echo=False)
 
         def on_success(_):
+            self.connection_verified.emit(params)
             self.connected.emit()
 
         def on_error(err):
+            if isinstance(err, DBSchemaError):
+                # Needed to upgrade the database
+                self.connection_verified.emit(params)
+
             self.status_changed.emit(self.tr("Connection failed"))
             QMessageBox.critical(
                 self,

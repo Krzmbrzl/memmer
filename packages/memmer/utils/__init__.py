@@ -15,6 +15,7 @@ from .config import (
     save_config,
 )
 from .connection import (
+    DBSchemaError,
     SSHTunnelParameter,
     ConnectionParameter,
     connect,

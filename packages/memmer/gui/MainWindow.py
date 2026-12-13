@@ -53,6 +53,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.statusbar.messageChanged.connect(self.__status_update)
 
         self.connect_page.connected.connect(self.__connection_established)
+        self.connect_page.connection_verified.connect(self.__remember_connection)
         self.connect_page.status_changed.connect(self.__status_update)
 
         self.main_menu.disconnect_requested.connect(self.__disconnect)
@@ -154,14 +155,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         else:
             self.statusbar.showMessage(self.tr("Ready"))
 
+    def __remember_connection(self, params: ConnectionParameter):
+        ConnectionParameter.to_config(params, self.config)
+        save_config(self.config)
+
     def __connection_established(self):
         # The session was created and is owned by the controller's DB thread.
         self.__connected = True
         self.data_manager = DataManager(controller=self.db_controller)
-
-        ConnectionParameter.to_config(
-            self.connect_page.connection_parameter, self.config
-        )
 
         self.__switch_to(self.main_menu)
 
