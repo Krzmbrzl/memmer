@@ -11,6 +11,7 @@ import threading
 import unittest
 from decimal import Decimal
 
+from PySide6.QtWidgets import QApplication
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DBSession
 
@@ -160,6 +161,37 @@ class TestTally(GuiTestCase):
         # No question about a tally that hasn't been reviewed
         self.questions.assert_not_called()
         self.assertEqual(os.listdir(directory.name), [])
+
+    def test_closing_twice_waits_for_the_commit(self):
+        self.connect()
+        dialog = MemberDialog(member=self.data.members[0], parent=self.window)
+        dialog.phone_number_edit.setText("0351 123456")
+        dialog.save_button.click()
+        self.settle()
+
+        finish = threading.Event()
+        self.addCleanup(finish.set)
+        commit = DBSession.commit
+
+        def slow_commit(session):
+            finish.wait(10)
+            commit(session)
+
+        self.patch(DBSession, "commit", autospec=True, side_effect=slow_commit)
+        # Else a window that does close leaves the cleanup waiting forever
+        self.patch(self.window.db_controller, "shutdown")
+        quit_application = self.patch(QApplication, "quit")
+
+        self.window.show()
+        self.window.close()
+        # The question whether to commit has been answered, the commit runs
+        self.wait_until(lambda: self.questions.called)
+        closed_again = self.window.close()
+        finish.set()
+        self.wait_until(lambda: quit_application.called)
+
+        self.assertFalse(closed_again)
+        quit_application.assert_called_once()
 
 
 if __name__ == "__main__":

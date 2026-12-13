@@ -43,6 +43,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.data_manager = None
         self.__connected = False
         self.__shutting_down = False
+        # Set once the shutdown is complete
+        self.__may_close = False
         # Whether a tally or a member list is being created
         self.__busy = False
         self.__showing_error = False
@@ -317,14 +319,19 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # event loop, leave "quit on last window closed" unable to fire — so the
         # process would keep running with no window. Keep the window open until
         # the shutdown finished, then quit explicitly.
-        if self.__shutting_down:
+        if self.__may_close:
             super().closeEvent(event)
+            return
+
+        event.ignore()
+
+        # Closing again must not end the program before e.g. the commit is done
+        if self.__shutting_down:
             return
 
         # Disconnecting would ask about committing a tally that hasn't been
         # reviewed yet
         if self.__busy:
-            event.ignore()
             QMessageBox.warning(
                 self,
                 self.tr("Still busy"),
@@ -333,9 +340,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             return
 
         self.__shutting_down = True
-        event.ignore()
         self.__disconnect(on_done=self.__quit)
 
     def __quit(self):
         self.db_controller.shutdown()
+        # Quitting closes the window, which has to be accepted then
+        self.__may_close = True
         QApplication.quit()
