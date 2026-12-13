@@ -3,7 +3,9 @@
 # LICENSE file at the root of the source tree or at
 # <https://github.com/Krzmbrzl/memmer/blob/main/LICENSE>.
 
-from typing import List
+from typing import List, Set, Tuple
+
+from itertools import combinations
 
 from sqlalchemy.orm import Session
 from sqlalchemy import exists
@@ -48,9 +50,7 @@ def get_relatives(session: Session, member: Member) -> List[Member]:
     # Resolve all of them in a single query instead of two SELECTs per relation.
     by_id = {
         m.id: m
-        for m in session.scalars(
-            select(Member).where(Member.id.in_(related_ids))
-        ).all()
+        for m in session.scalars(select(Member).where(Member.id.in_(related_ids))).all()
     }
     relatedMembers: List[Member] = [by_id[i] for i in related_ids if i in by_id]
 
@@ -105,9 +105,53 @@ def clear_relations(session: Session, member: Member):
     )
 
 
-def set_relatives(session: Session, member: Member, relatives: List[Member]):
-    """Sets the given member's relatives"""
-    clear_relations(session, member)
+def _relations_of(session: Session, member_id: int) -> List[Relation]:
+    return list(
+        session.scalars(
+            select(Relation).where(
+                or_(Relation.first_id == member_id, Relation.second_id == member_id)
+            )
+        )
+    )
 
-    for current in relatives:
-        make_relation(session, member, current)
+
+def _related_ids(session: Session, member_id: int) -> Set[int]:
+    ids = set()
+    for relation in _relations_of(session, member_id):
+        ids.update((relation.first_id, relation.second_id))
+    return ids - {member_id}
+
+
+def set_relatives(session: Session, member: Member, relatives: List[Member]):
+    """Sets the given member's relatives.
+
+    Since being related is transitive, their relatives become part of the family,
+    too. Former relatives that are no longer listed leave it; among themselves
+    they stay related."""
+    wanted = {current.id for current in relatives} - {member.id}
+    removed = _related_ids(session, member.id) - wanted
+
+    family = {member.id} | wanted
+    for current in wanted:
+        family |= _related_ids(session, current) - removed
+
+    # Rewrite the family's relations such that all are related to each other.
+    # (Deleting through the unit of work, so that the change gets noticed.)
+    existing: Set[Tuple[int, int]] = set()
+    for current in family:
+        for relation in _relations_of(session, current):
+            other = (
+                relation.second_id
+                if relation.first_id == current
+                else relation.first_id
+            )
+            if other in removed:
+                session.delete(relation)
+            else:
+                pair = sorted((relation.first_id, relation.second_id))
+                existing.add((pair[0], pair[1]))
+        session.flush()
+
+    for first, second in combinations(sorted(family), 2):
+        if (first, second) not in existing:
+            session.add(Relation(first_id=first, second_id=second))
