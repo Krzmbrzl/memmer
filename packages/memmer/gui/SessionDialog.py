@@ -26,7 +26,7 @@ from memmer.gui import (
 from memmer import HourlyFeeKey
 from memmer.orm import Session, Member, FixedCost
 from memmer.queries import compute_hourly_fee
-from memmer.utils import is_active, atomic
+from memmer.utils import is_active, atomic, merge_selection
 
 
 def is_inactive(member: Member) -> bool:
@@ -152,6 +152,7 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
         members = list(self.members())
 
         trainers = self.session.trainers if self.session is not None else []
+        self.__initial_trainer_ids = {m.id for m in trainers}
         # No inactive_predicate here: the already-associated trainers must stay
         # visible (and thus be preserved on save) even if some have become
         # inactive. The predicate only hides inactive members from the
@@ -190,6 +191,7 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
         )
 
         participants = self.session.members if self.session is not None else []
+        self.__initial_participant_ids = {m.id for m in participants}
         # No inactive_predicate here: the already-associated participants must
         # stay visible (and thus be preserved on save) even if some have become
         # inactive. The predicate only hides inactive members from the
@@ -407,13 +409,11 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
 
         trainer_model = self.trainer_table.model()
         assert isinstance(trainer_model, MemberModel)
-        set_trainers = trainer_model.get_members()
-        trainer_ids = [m.id for m in set_trainers]
+        trainer_ids = [m.id for m in trainer_model.get_members()]
 
         session_member_model = self.session_member_table.model()
         assert isinstance(session_member_model, MemberModel)
-        set_participants = session_member_model.get_members()
-        participant_ids = [m.id for m in set_participants]
+        participant_ids = [m.id for m in session_member_model.get_members()]
 
         current = self.session
         if created_session or current is None:
@@ -423,9 +423,9 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
             fee_changed = (
                 current.membership_fee != set_fee or current.duration != set_duration
             )
-            trainers_changed = {m.id for m in current.trainers} != set(trainer_ids)
-            participants_changed = {m.id for m in current.members} != set(
-                participant_ids
+            trainers_changed = set(trainer_ids) != self.__initial_trainer_ids
+            participants_changed = (
+                set(participant_ids) != self.__initial_participant_ids
             )
 
         changed = (
@@ -453,17 +453,32 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
                 sql_session.flush()
 
                 if trainers_changed:
-                    session.trainers = _stored(sql_session, Member, trainer_ids)
+                    ids = merge_selection(
+                        {m.id for m in session.trainers},
+                        self.__initial_trainer_ids,
+                        set(trainer_ids),
+                    )
+                    session.trainers = _stored(sql_session, Member, ids)
                 if participants_changed:
-                    session.members = _stored(sql_session, Member, participant_ids)
+                    ids = merge_selection(
+                        {m.id for m in session.members},
+                        self.__initial_participant_ids,
+                        set(participant_ids),
+                    )
+                    session.members = _stored(sql_session, Member, ids)
 
                 sql_session.flush()
-                return session.id
+                return (
+                    session.id,
+                    {m.id for m in session.trainers},
+                    {m.id for m in session.members},
+                )
 
-        def existing(members):
-            return [m for m in members if m in self.members()]
+        def on_saved(result):
+            new_id, stored_trainers, stored_participants = result
+            trainers = [m for m in self.members() if m.id in stored_trainers]
+            participants = [m for m in self.members() if m.id in stored_participants]
 
-        def on_saved(new_id: int):
             # Update the detached snapshot in place, reusing the shared Member
             # instances so identity stays consistent across snapshots.
             if created_session:
@@ -472,8 +487,8 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
                 snapshot.name = set_name
                 snapshot.membership_fee = set_fee
                 snapshot.duration = set_duration
-                snapshot.trainers = existing(set_trainers)
-                snapshot.members = existing(set_participants)
+                snapshot.trainers = trainers
+                snapshot.members = participants
                 self.sessions().append(snapshot)
                 self.session = snapshot
                 self.parent_mainwindow().session_created.emit(snapshot)
@@ -483,9 +498,9 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
                 current.membership_fee = set_fee
                 current.duration = set_duration
                 if trainers_changed:
-                    current.trainers = existing(set_trainers)
+                    current.trainers = trainers
                 if participants_changed:
-                    current.members = existing(set_participants)
+                    current.members = participants
                 if changed:
                     self.parent_mainwindow().session_changed.emit(current)
             self.accept()

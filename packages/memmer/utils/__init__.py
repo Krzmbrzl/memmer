@@ -29,7 +29,7 @@ from .session import (
     has_uncommitted_changes,
     atomic,
 )
-from .containers import container_unordered_equals
+from .containers import container_unordered_equals, merge_selection
 from .validation import (
     IbanProblem,
     IbanProblemKind,

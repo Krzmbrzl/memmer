@@ -44,6 +44,7 @@ from memmer.utils import (
     atomic,
     nominal_year_diff,
     container_unordered_equals,
+    merge_selection,
     IbanProblemKind,
     iban_problem,
     normalize_iban,
@@ -131,6 +132,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
         # Snapshots of the stored relations/fee override at load time, so that
         # the save handler can tell on the GUI thread whether they changed.
         self.__initial_relative_ids: set[int] = set()
+        self.__initial_session_ids: set[int] = set()
         self.__initial_fee_override: Optional[Decimal] = None
 
         self.__create_models()
@@ -216,6 +218,10 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
         # The models refer to entries by position, so they need lists that don't
         # change if something is created or deleted elsewhere
         members = list(self.members())
+        if self.member:
+            self.__initial_session_ids = {
+                s.id for s in self.member.participating_sessions
+            }
 
         self.sessions_table.setModel(
             SessionParticipationModel(
@@ -1186,10 +1192,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
 
         session_model = self.sessions_table.model()
         assert isinstance(session_model, SessionParticipationModel)
-        # Keep the snapshot Session objects (for the in-memory snapshot update)
-        # and their ids (for the DB task).
-        set_sessions = session_model.get_participated_sessions()
-        participating_ids = [s.id for s in set_sessions]
+        participating_ids = [s.id for s in session_model.get_participated_sessions()]
 
         relatives_model = self.relatives_table.model()
         assert isinstance(relatives_model, MemberModel)
@@ -1208,9 +1211,9 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
             scalars_changed = any(
                 getattr(current, field) != value for field, value in scalars.items()
             )
-            participations_changed = {
-                s.id for s in current.participating_sessions
-            } != set(participating_ids)
+            participations_changed = (
+                set(participating_ids) != self.__initial_session_ids
+            )
             one_time_fees_changed = not container_unordered_equals(
                 one_time_fees,
                 [(f.reason, f.amount) for f in current.one_time_fees],
@@ -1242,9 +1245,12 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                 session.flush()
 
                 if participations_changed:
-                    member.participating_sessions = _stored(
-                        session, Session, participating_ids
+                    ids = merge_selection(
+                        {s.id for s in member.participating_sessions},
+                        self.__initial_session_ids,
+                        set(participating_ids),
                     )
+                    member.participating_sessions = _stored(session, Session, ids)
 
                 if one_time_fees_changed:
                     for existing in list(member.one_time_fees):
@@ -1270,16 +1276,24 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                         session.delete(existing_override)
 
                 if relatives_changed:
+                    ids = merge_selection(
+                        {r.id for r in get_relatives(session, member)},
+                        self.__initial_relative_ids,
+                        set(relative_ids),
+                    )
                     set_relatives(
                         session=session,
                         member=member,
-                        relatives=_stored(session, Member, relative_ids),
+                        relatives=_stored(session, Member, ids),
                     )
 
                 session.flush()
-                return member.id
+                return member.id, {s.id for s in member.participating_sessions}
 
-        def on_saved(member_id: int):
+        def on_saved(result):
+            member_id, session_ids = result
+            participated = [s for s in self.sessions() if s.id in session_ids]
+
             # Update the detached snapshot in place, reusing the shared Session
             # instances so identity stays consistent across the member and
             # session snapshots (the models resolve relationships via index()).
@@ -1288,9 +1302,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                 snapshot.id = member_id
                 for field, value in scalars.items():
                     setattr(snapshot, field, value)
-                snapshot.participating_sessions = [
-                    s for s in set_sessions if s in self.sessions()
-                ]
+                snapshot.participating_sessions = participated
                 snapshot.one_time_fees = [
                     OneTimeFee(reason=reason, amount=amount)
                     for reason, amount in one_time_fees
@@ -1303,9 +1315,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                 for field, value in scalars.items():
                     setattr(current, field, value)
                 if participations_changed:
-                    current.participating_sessions = [
-                        s for s in set_sessions if s in self.sessions()
-                    ]
+                    current.participating_sessions = participated
                 if one_time_fees_changed:
                     current.one_time_fees = [
                         OneTimeFee(reason=reason, amount=amount)

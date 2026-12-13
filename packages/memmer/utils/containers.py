@@ -33,3 +33,9 @@ def container_unordered_equals(lhs, rhs, eq_cmp=None) -> bool:
             return False
 
     return True
+
+
+def merge_selection(stored: set, loaded: set, chosen: set) -> set:
+    """Applies the user's edit of a selection (from ``loaded`` to ``chosen``) to
+    what is stored by now, keeping changes made elsewhere in between"""
+    return (stored | (chosen - loaded)) - (loaded - chosen)

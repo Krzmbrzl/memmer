@@ -13,6 +13,7 @@ from sqlalchemy import select
 
 from memmer.gui import MemberDialog, SessionDialog
 from memmer.orm import Member, Session
+from memmer.queries import get_relatives
 
 from tests.gui_case import GuiTestCase, new_member
 
@@ -104,6 +105,46 @@ class TestSeveralDialogs(GuiTestCase):
         self.save(bob)
 
         self.assertEqual(self.participants("Yoga"), ["Bob"])
+
+    def test_session_dialog_keeps_participants_added_elsewhere(self):
+        dance = self.session_dialog("Dance")
+        bob = self.member_dialog("Bob")
+
+        _tick(bob, "Dance")
+        self.save(bob)
+        _pick(dance.remaining_member_table, "Ada")
+        self.save(dance)
+
+        self.assertEqual(self.participants("Dance"), ["Ada", "Bob", "Cid"])
+
+    def test_member_dialog_keeps_sessions_added_elsewhere(self):
+        bob = self.member_dialog("Bob")
+        dance = self.session_dialog("Dance")
+
+        _pick(dance.remaining_member_table, "Bob")
+        self.save(dance)
+        _tick(bob, "Yoga")
+        self.save(bob)
+
+        self.assertEqual(self.participants("Dance"), ["Bob", "Cid"])
+        self.assertEqual(self.participants("Yoga"), ["Bob"])
+
+    def test_member_dialog_keeps_relatives_added_elsewhere(self):
+        ada = self.member_dialog("Ada")
+        bob = self.member_dialog("Bob")
+
+        _pick(ada.potential_relatives_table, "Bob")
+        self.save(ada)
+        _pick(bob.potential_relatives_table, "Cid")
+        self.save(bob)
+
+        def relatives_of_bob(session):
+            member = session.scalars(select(Member).filter_by(first_name="Bob")).one()
+            return sorted(m.first_name for m in get_relatives(session, member))
+
+        self.assertEqual(
+            self.window.db_controller.run_sync(relatives_of_bob), ["Ada", "Cid"]
+        )
 
 
 if __name__ == "__main__":
