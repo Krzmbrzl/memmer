@@ -92,6 +92,9 @@ class ConnectionParameter:
         config.db_host = params.address
         config.db_port = params.port
         config.db_user = params.user
+        config.connect_type = (
+            ConnectType.SSH_TUNNEL if params.ssh_tunnel else ConnectType.REGULAR
+        )
 
         if params.ssh_tunnel:
             SSHTunnelParameter.to_config(params.ssh_tunnel, config)
