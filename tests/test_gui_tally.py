@@ -11,6 +11,7 @@ import unittest
 from decimal import Decimal
 
 from sqlalchemy import select
+from sqlalchemy.orm import Session as DBSession
 
 from memmer.gui import MemberDialog, OneTimeFeeModel
 from memmer.orm import OneTimeFee, Setting
@@ -97,6 +98,30 @@ class TestTally(GuiTestCase):
 
     def test_discarded_tally_keeps_the_fees(self):
         self.assertEqual(self.billed_fees_after(keep=False), ["Admission", "Shirt"])
+
+    def test_tally_that_cannot_be_saved_leaves_nothing_behind(self):
+        self.connect()
+        dialog = self.patch(sys.modules["memmer.gui.TallyWidget"], "TallyResultDialog")
+        dialog.return_value.decision = "keep"
+        self.patch(DBSession, "commit", side_effect=RuntimeError("Connection lost"))
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+
+        self.window.main_menu.tally_button.click()
+        page = self.window.tally_page
+        page.out_dir_input.path = directory.name
+        page.create_button.click()
+        self.wait_until(lambda: self.errors.called)
+        self.wait_until(lambda: page.create_button.isEnabled())
+        self.settle()
+
+        # Nothing that could be sent to the bank
+        self.assertEqual(
+            [name for name in os.listdir(directory.name) if name.endswith(".xml")], []
+        )
+        # ... and nothing left that a later commit would save
+        fees = self.query(select(OneTimeFee.reason))
+        self.assertEqual([row[0] for row in fees], ["Admission"])
 
 
 if __name__ == "__main__":

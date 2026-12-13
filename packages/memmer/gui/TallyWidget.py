@@ -248,7 +248,7 @@ class TallyWidget(MemmerWidget, Ui_TallyWidget):
             dialog.exec()
 
             if dialog.decision == "keep":
-                self.__keep_tally()
+                self.__keep_tally(result.output_path)
             else:
                 self.__discard_tally(result.output_path)
 
@@ -284,7 +284,7 @@ class TallyWidget(MemmerWidget, Ui_TallyWidget):
 
         self.db().submit(tally_task, on_success=on_success, on_error=on_error)
 
-    def __keep_tally(self):
+    def __keep_tally(self, output_path: str):
         self.status_changed.emit(self.tr("Saving tally…"))
 
         def on_success(_):
@@ -297,17 +297,37 @@ class TallyWidget(MemmerWidget, Ui_TallyWidget):
             self.status_changed.emit(self.tr("Tally created"))
 
         def on_error(error):
+            self.__abandon_tally(output_path, error)
+
+        self.db().commit(on_success=on_success, on_error=on_error)
+
+    def __abandon_tally(self, output_path: str, reason: Exception):
+        """Cleans up after a tally that couldn't be saved"""
+
+        def finished(_):
+            # The file must not reach the bank, as nothing records that its
+            # amounts have been collected. It is renamed rather than removed, in
+            # case the database did save the tally after all.
+            unsaved_path = output_path + ".unsaved"
+            try:
+                os.replace(output_path, unsaved_path)
+            except OSError:
+                unsaved_path = output_path
+
             self.__set_busy(False)
             self.status_changed.emit(self.tr("Saving the tally failed"))
             QMessageBox.critical(
                 self,
                 self.tr("Saving the tally failed"),
                 self.tr(
-                    "The tally could not be saved. Reason given:\n{error}"
-                ).format(error=error),
+                    "The tally could not be saved. Don't send its file to the bank. "
+                    "It has been kept as\n{path}\n\nReason given:\n{error}"
+                ).format(path=unsaved_path, error=reason),
             )
 
-        self.db().commit(on_success=on_success, on_error=on_error)
+        # Else a later commit would save the tally after all. Report the original
+        # failure even if the rollback fails too.
+        self.db().rollback(on_success=finished, on_error=finished)
 
     def __discard_tally(self, output_path: str):
         self.status_changed.emit(self.tr("Discarding tally…"))

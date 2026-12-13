@@ -69,7 +69,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+20"/>
         <location line="+3"/>
         <source>Connection failed</source>
         <translation type="unfinished"></translation>
@@ -2337,19 +2337,22 @@ File: {path}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+21"/>
         <location line="+3"/>
         <source>Saving the tally failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>The tally could not be saved. Reason given:
+        <source>The tally could not be saved. Don&apos;t send its file to the bank. It has been kept as
+{path}
+
+Reason given:
 {error}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+10"/>
         <source>Discarding tally…</source>
         <translation type="unfinished"></translation>
     </message>
