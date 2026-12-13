@@ -76,6 +76,11 @@ def _regex_validator(pattern: str, parent) -> QRegularExpressionValidator:
     return QRegularExpressionValidator(QRegularExpression(pattern), parent)
 
 
+def _stored(db, entity, ids):
+    """The objects with the given ids, without those deleted in the meantime"""
+    return [obj for i in ids if (obj := db.get(entity, i)) is not None]
+
+
 def _member_sort_orders():
     return [
         (MemberModel.Column.LastName, Qt.SortOrder.AscendingOrder),
@@ -208,9 +213,15 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
         return [by_id[i] for i in ids if i in by_id]
 
     def __create_models(self):
+        # The models refer to entries by position, so they need lists that don't
+        # change if something is created or deleted elsewhere
+        members = list(self.members())
+
         self.sessions_table.setModel(
             SessionParticipationModel(
-                member=self.member, sessions=self.sessions(), parent=self.sessions_table
+                member=self.member,
+                sessions=list(self.sessions()),
+                parent=self.sessions_table,
             )
         )
         self.sessions_table.horizontalHeader().setSectionResizeMode(
@@ -220,9 +231,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
         relatives = self.__relatives_of(self.member) if self.member else []
         self.__initial_relative_ids = {m.id for m in relatives}
         self.relatives_table.setModel(
-            MemberModel(
-                members=self.members(), active=relatives, parent=self.relatives_table
-            )
+            MemberModel(members=members, active=relatives, parent=self.relatives_table)
         )
         self.relatives_table.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.Stretch
@@ -233,7 +242,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
 
         # TODO: Determine likely relatives
         self.likely_relatives_table.setModel(
-            MemberModel(members=self.members(), active=[], parent=self.relatives_table)
+            MemberModel(members=members, active=[], parent=self.relatives_table)
         )
         self.likely_relatives_table.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.Stretch
@@ -251,7 +260,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
         )
         potential_proxy.setSourceModel(
             MemberModel(
-                members=self.members(),
+                members=members,
                 inactive=relatives,
                 parent=self.potential_relatives_table,
             )
@@ -1233,9 +1242,9 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                 session.flush()
 
                 if participations_changed:
-                    member.participating_sessions = [
-                        session.get(Session, sid) for sid in participating_ids
-                    ]
+                    member.participating_sessions = _stored(
+                        session, Session, participating_ids
+                    )
 
                 if one_time_fees_changed:
                     for existing in list(member.one_time_fees):
@@ -1264,7 +1273,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                     set_relatives(
                         session=session,
                         member=member,
-                        relatives=[session.get(Member, rid) for rid in relative_ids],
+                        relatives=_stored(session, Member, relative_ids),
                     )
 
                 session.flush()
@@ -1279,7 +1288,9 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                 snapshot.id = member_id
                 for field, value in scalars.items():
                     setattr(snapshot, field, value)
-                snapshot.participating_sessions = set_sessions
+                snapshot.participating_sessions = [
+                    s for s in set_sessions if s in self.sessions()
+                ]
                 snapshot.one_time_fees = [
                     OneTimeFee(reason=reason, amount=amount)
                     for reason, amount in one_time_fees
@@ -1292,7 +1303,9 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                 for field, value in scalars.items():
                     setattr(current, field, value)
                 if participations_changed:
-                    current.participating_sessions = set_sessions
+                    current.participating_sessions = [
+                        s for s in set_sessions if s in self.sessions()
+                    ]
                 if one_time_fees_changed:
                     current.one_time_fees = [
                         OneTimeFee(reason=reason, amount=amount)

@@ -33,6 +33,11 @@ def is_inactive(member: Member) -> bool:
     return not is_active(member=member)
 
 
+def _stored(db, entity, ids):
+    """The objects with the given ids, without those deleted in the meantime"""
+    return [obj for i in ids if (obj := db.get(entity, i)) is not None]
+
+
 def _member_sort_orders():
     return [
         (MemberModel.Column.LastName, Qt.SortOrder.AscendingOrder),
@@ -142,6 +147,10 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
         )
 
     def __create_models(self):
+        # The models refer to members by position, so they need a list that
+        # doesn't change if someone is created or deleted elsewhere
+        members = list(self.members())
+
         trainers = self.session.trainers if self.session is not None else []
         # No inactive_predicate here: the already-associated trainers must stay
         # visible (and thus be preserved on save) even if some have become
@@ -149,7 +158,7 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
         # candidate list below, so they can't be newly added.
         self.trainer_table.setModel(
             MemberModel(
-                members=self.members(),
+                members=members,
                 active=trainers,
                 parent=self.trainer_table,
             )
@@ -165,7 +174,7 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
         )
         potential_trainers_proxy.setSourceModel(
             MemberModel(
-                members=self.members(),
+                members=members,
                 inactive=trainers,
                 inactive_predicate=is_inactive,
                 parent=self.potential_trainers_table,
@@ -187,7 +196,7 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
         # candidate list below, so they can't be newly added.
         self.session_member_table.setModel(
             MemberModel(
-                members=self.members(),
+                members=members,
                 active=participants,
                 parent=self.session_member_table,
             )
@@ -203,7 +212,7 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
         )
         remaining_member_proxy.setSourceModel(
             MemberModel(
-                members=self.members(),
+                members=members,
                 inactive=participants,
                 inactive_predicate=is_inactive,
                 parent=self.remaining_member_table,
@@ -444,16 +453,15 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
                 sql_session.flush()
 
                 if trainers_changed:
-                    session.trainers = [
-                        sql_session.get(Member, mid) for mid in trainer_ids
-                    ]
+                    session.trainers = _stored(sql_session, Member, trainer_ids)
                 if participants_changed:
-                    session.members = [
-                        sql_session.get(Member, mid) for mid in participant_ids
-                    ]
+                    session.members = _stored(sql_session, Member, participant_ids)
 
                 sql_session.flush()
                 return session.id
+
+        def existing(members):
+            return [m for m in members if m in self.members()]
 
         def on_saved(new_id: int):
             # Update the detached snapshot in place, reusing the shared Member
@@ -464,8 +472,8 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
                 snapshot.name = set_name
                 snapshot.membership_fee = set_fee
                 snapshot.duration = set_duration
-                snapshot.trainers = set_trainers
-                snapshot.members = set_participants
+                snapshot.trainers = existing(set_trainers)
+                snapshot.members = existing(set_participants)
                 self.sessions().append(snapshot)
                 self.session = snapshot
                 self.parent_mainwindow().session_created.emit(snapshot)
@@ -475,9 +483,9 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
                 current.membership_fee = set_fee
                 current.duration = set_duration
                 if trainers_changed:
-                    current.trainers = set_trainers
+                    current.trainers = existing(set_trainers)
                 if participants_changed:
-                    current.members = set_participants
+                    current.members = existing(set_participants)
                 if changed:
                     self.parent_mainwindow().session_changed.emit(current)
             self.accept()
