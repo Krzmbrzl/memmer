@@ -3,6 +3,7 @@
 # LICENSE file at the root of the source tree or at
 # <https://github.com/Krzmbrzl/memmer/blob/main/LICENSE>.
 
+import os
 from typing import Optional, Tuple, Type
 
 from dataclasses import dataclass, replace
@@ -223,7 +224,8 @@ def _open_session(
         password=params.password if not is_sqlite else None,
         port=port if not is_sqlite else None,
         host=address if not is_sqlite else None,
-        database=params.database,
+        # SQLite doesn't know about "~" itself
+        database=os.path.expanduser(params.database) if is_sqlite else params.database,
     )
 
     # Reading doesn't end a transaction, and MySQL's default isolation level would

@@ -3,10 +3,13 @@
 # LICENSE file at the root of the source tree or at
 # <https://github.com/Krzmbrzl/memmer/blob/main/LICENSE>.
 
+import os
+import tempfile
 import unittest
 from decimal import Decimal
+from unittest import mock
 
-from sqlalchemy import select, text
+from sqlalchemy import create_engine, select, text
 from sqlalchemy.orm import Session as DBSession
 
 from memmer.orm import Base, FixedCost
@@ -84,6 +87,24 @@ class TestConnectionSQLite(DatabaseTestCase):
 
         with self.assertRaisesRegex(DBSchemaError, "newer version"):
             self.connect()
+
+
+class TestHomeDirectory(unittest.TestCase):
+    def test_tilde_in_the_path_of_an_sqlite_database(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        engine = create_engine(f"sqlite:///{directory.name}/club.sqlite")
+        upgrade_schema(engine)
+        engine.dispose()
+        params = ConnectionParameter(
+            db_backend=DBBackend.SQLite, database="~/club.sqlite"
+        )
+
+        with mock.patch.dict(os.environ, {"HOME": directory.name}):
+            session, _ = connect(params)
+
+        session.close()
+        session.get_bind().engine.dispose()
 
 
 class TestConnectionPostgreSQL(TestConnectionSQLite):
