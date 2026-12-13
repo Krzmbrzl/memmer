@@ -8,3 +8,5 @@ BasicFeeAdultsKey = "Basic fee (adults)"
 BasicFeeYouthsKey = "Basic fee (youths)"
 BasicFeeTrainersKey = "Basic fee (trainers)"
 ProcessingFeeKey = "Processing fee"
+# Monthly fee per weekly hour of a session charged by the hour
+HourlyFeeKey = "Hourly fee"

@@ -6,14 +6,19 @@
 from typing import Callable, List, Optional
 
 from dataclasses import dataclass, field
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
 import memmer.orm as morm
-from memmer import BasicFeeAdultsKey, BasicFeeYouthsKey, BasicFeeTrainersKey
+from memmer import (
+    BasicFeeAdultsKey,
+    BasicFeeYouthsKey,
+    BasicFeeTrainersKey,
+    HourlyFeeKey,
+)
 from memmer.queries import get_relatives
 from memmer.utils import nominal_year_diff, is_active
 
@@ -54,6 +59,19 @@ def delete_all(collection, indices):
         del collection[i]
 
     return collection
+
+
+def get_session_fee(session: Session, course: morm.Session) -> Decimal:
+    """The undiscounted monthly fee of participating in the given session"""
+    if course.membership_fee is not None:
+        return course.membership_fee
+
+    assert course.duration is not None
+    hourly_fee = get_fixed_cost(session=session, key=HourlyFeeKey)
+
+    return (course.duration * hourly_fee).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
 
 
 def compute_discount(
@@ -243,7 +261,8 @@ def compute_monthly_fee(
             participation.since <= target_date
             and (participation.until is None or participation.until > target_date)
         ):
-            session_fees.append((current_session.membership_fee, current_session.name))
+            session_fee = get_session_fee(session, current_session)
+            session_fees.append((session_fee, current_session.name))
 
     # Sort by fee only (with the name as a deterministic tie-break) so the sum
     # is identical regardless of insertion order.

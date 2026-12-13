@@ -5,6 +5,7 @@ from typing import List
 import argparse
 from datetime import datetime
 
+from memmer.queries import get_session_fee
 from memmer.utils import (
     interactive_connect,
     load_config,
@@ -93,8 +94,9 @@ def main():
                 )
             ).all()
 
+            fee = get_session_fee(session, selected)
             print(
-                f"Session '{selected.name}' (total: {len(active_members)}, monthly fee: {selected.membership_fee}€)"
+                f"Session '{selected.name}' (total: {len(active_members)}, monthly fee: {fee}€)"
             )
 
             for i, member in enumerate(active_members):

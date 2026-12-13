@@ -4,4 +4,5 @@ from .Constants import (
     BasicFeeYouthsKey,
     BasicFeeTrainersKey,
     ProcessingFeeKey,
+    HourlyFeeKey,
 )

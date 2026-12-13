@@ -3,7 +3,7 @@
 from decimal import Decimal
 
 import sqlalchemy
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from memmer.orm import FixedCost, Setting
@@ -13,6 +13,7 @@ from memmer import (
     BasicFeeAdultsKey,
     BasicFeeYouthsKey,
     BasicFeeTrainersKey,
+    HourlyFeeKey,
 )
 
 
@@ -30,6 +31,12 @@ def main():
     upgrade_schema(engine)
 
     with Session(bind=engine) as session:
+        # The migrations have already added this one (as zero)
+        hourly_fee = session.scalars(
+            select(FixedCost).where(FixedCost.name == HourlyFeeKey)
+        ).one()
+        hourly_fee.cost = Decimal("10")
+
         session.add_all(
             [
                 FixedCost(name=AdmissionFeeKey, cost=Decimal("15")),

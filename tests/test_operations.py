@@ -372,6 +372,7 @@ class TestOperations(unittest.TestCase):
             self.assertEqual(full.amount, longSession.membership_fee)
             self.assertEqual(partial.label, mediumSession.name)
             self.assertEqual(partial.ratio, Decimal("0.75"))
+            assert mediumSession.membership_fee is not None
             self.assertEqual(
                 partial.amount, Decimal("0.75") * mediumSession.membership_fee
             )

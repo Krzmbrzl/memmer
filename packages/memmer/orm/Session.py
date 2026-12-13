@@ -3,23 +3,33 @@
 # LICENSE file at the root of the source tree or at
 # <https://github.com/Krzmbrzl/memmer/blob/main/LICENSE>.
 
-from typing import List
+from typing import List, Optional
 
 from decimal import Decimal
 
 from sqlalchemy.orm import Mapped
 from sqlalchemy.orm import relationship
 from sqlalchemy.orm import mapped_column
+from sqlalchemy import CheckConstraint
 
 from .Base import Base
 
 
 class Session(Base):
     __tablename__ = "sessions"
+    __table_args__ = (
+        CheckConstraint(
+            "(membership_fee IS NULL) <> (duration IS NULL)",
+            name="ck_sessions_fee_or_duration",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(unique=True)
-    membership_fee: Mapped[Decimal]
+    # Exactly one of the two is set: a fixed monthly fee or, for sessions charged
+    # by the hour, the length of the weekly lesson in hours
+    membership_fee: Mapped[Optional[Decimal]]
+    duration: Mapped[Optional[Decimal]]
 
     # Relations
     members: Mapped[List["Member"]] = relationship(  # type:ignore

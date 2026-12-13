@@ -47,6 +47,12 @@ class TestConnectionSQLite(DatabaseTestCase):
         with self.assertRaisesRegex(DBSchemaError, "alembic upgrade head"):
             self.connect()
 
+    def test_outdated_database_is_refused(self):
+        upgrade_schema(self.engine, "0001")
+
+        with self.assertRaisesRegex(DBSchemaError, "alembic upgrade head"):
+            self.connect()
+
     def test_newer_database_is_refused(self):
         upgrade_schema(self.engine)
         with self.engine.begin() as connection:

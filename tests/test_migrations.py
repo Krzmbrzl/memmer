@@ -10,10 +10,19 @@ from decimal import Decimal
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from sqlalchemy import inspect, select, text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session as DBSession
 
-from memmer.orm import Base, Gender, Member, Participation, Session, Trainer
-from memmer.utils.schema import upgrade_schema
+from memmer.orm import (
+    Base,
+    FixedCost,
+    Gender,
+    Member,
+    Participation,
+    Session,
+    Trainer,
+)
+from memmer.utils.schema import downgrade_schema, upgrade_schema
 
 from tests.db_backends import DatabaseTestCase
 
@@ -52,9 +61,7 @@ class TestMigrationsSQLite(DatabaseTestCase):
         with self.engine.begin() as connection:
             connection.execute(text("DROP TABLE alembic_version"))
             connection.execute(
-                text(
-                    "INSERT INTO sessions (id, name, membership_fee) VALUES (1,'A',16)"
-                )
+                text("INSERT INTO sessions (name, membership_fee) VALUES ('A', 16)")
             )
         with DBSession(self.engine) as session:
             session.add(_member(id=1))
@@ -101,6 +108,59 @@ class TestMigrationsSQLite(DatabaseTestCase):
 
         self.assertIn("tallies", inspect(self.engine).get_table_names())
         self.assert_data_present()
+
+    def add_hourly_session(self):
+        with DBSession(self.engine) as session:
+            session.query(FixedCost).filter_by(name="Hourly fee").one().cost = Decimal(
+                "10.02"
+            )
+            hourly = Session(name="B", duration=Decimal("0.25"))
+            hourly.members = [session.get_one(Member, 1)]
+            session.add(hourly)
+            session.commit()
+
+    def test_upgrade_adds_hourly_rate(self):
+        self.create_pre_migration_database()
+
+        upgrade_schema(self.engine)
+
+        with DBSession(self.engine) as session:
+            rate = session.scalars(select(FixedCost)).one()
+            self.assertEqual((rate.name, rate.cost), ("Hourly fee", Decimal(0)))
+
+    def test_session_needs_exactly_one_of_fee_and_duration(self):
+        upgrade_schema(self.engine)
+
+        for values in ({}, {"membership_fee": Decimal(1), "duration": Decimal(1)}):
+            with DBSession(self.engine) as session:
+                session.add(Session(name="A", **values))
+                with self.assertRaises(DBAPIError):
+                    session.commit()
+
+    def test_downgrade_turns_hourly_into_fixed_fees(self):
+        self.create_pre_migration_database()
+        upgrade_schema(self.engine)
+        self.add_hourly_session()
+
+        downgrade_schema(self.engine, "0001")
+
+        with self.engine.connect() as connection:
+            fees = connection.execute(
+                text("SELECT name, membership_fee FROM sessions ORDER BY name")
+            ).all()
+            participations = connection.execute(
+                text("SELECT COUNT(*) FROM participations")
+            ).scalar()
+        self.assertEqual(
+            [(name, round(float(fee), 2)) for name, fee in fees],
+            [("A", 16.0), ("B", 2.51)],
+        )
+        self.assertEqual(participations, 2)
+        self.assert_foreign_keys_enforced()
+
+        # And it can be upgraded again
+        upgrade_schema(self.engine)
+        self.assert_matches_models()
 
 
 class TestMigrationsPostgreSQL(TestMigrationsSQLite):

@@ -797,12 +797,12 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
 
         participation_model = self.sessions_table.model()
         assert isinstance(participation_model, SessionParticipationModel)
-        # Only the id and fee are read by the computation. Capture those rather
+        # Only the id, fee and duration are read by the computation. Capture those rather
         # than the snapshot Session objects, so attaching them to the transient
         # dummy can't back-populate (and thereby pollute) any shared/attached
         # Session.members collection.
         session_specs = [
-            (s.id, s.membership_fee)
+            (s.id, s.membership_fee, s.duration)
             for s in participation_model.get_participated_sessions()
         ]
 
@@ -839,7 +839,8 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                 dummy.exit_date = exit_date  # type: ignore
             dummy.is_honorary_member = is_honorary
             dummy.participating_sessions = [
-                Session(id=sid, membership_fee=fee) for sid, fee in session_specs
+                Session(id=sid, membership_fee=fee, duration=duration)
+                for sid, fee, duration in session_specs
             ]
             dummy.trained_sessions = [Session(id=sid) for sid in trained_session_ids]
             dummy.relatives = relatives  # type: ignore
