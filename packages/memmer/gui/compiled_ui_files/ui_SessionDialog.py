@@ -115,6 +115,21 @@ class Ui_SessionDialog(object):
 
         self.formLayout_2.setWidget(0, QFormLayout.ItemRole.FieldRole, self.duration_edit)
 
+        self.hourly_monthly_fee_label = QLabel(self.hourly_fee_widget)
+        self.hourly_monthly_fee_label.setObjectName(u"hourly_monthly_fee_label")
+
+        self.formLayout_2.setWidget(1, QFormLayout.ItemRole.LabelRole, self.hourly_monthly_fee_label)
+
+        self.hourly_monthly_fee_value = QLabel(self.hourly_fee_widget)
+        self.hourly_monthly_fee_value.setObjectName(u"hourly_monthly_fee_value")
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        sizePolicy1.setHorizontalStretch(0)
+        sizePolicy1.setVerticalStretch(0)
+        sizePolicy1.setHeightForWidth(self.hourly_monthly_fee_value.sizePolicy().hasHeightForWidth())
+        self.hourly_monthly_fee_value.setSizePolicy(sizePolicy1)
+
+        self.formLayout_2.setWidget(1, QFormLayout.ItemRole.FieldRole, self.hourly_monthly_fee_value)
+
         self.fee_stack.addWidget(self.hourly_fee_widget)
 
         self.verticalLayout_4.addWidget(self.fee_stack)
@@ -251,6 +266,7 @@ class Ui_SessionDialog(object):
         self.fixed_fee_edit.setSuffix(QCoreApplication.translate("SessionDialog", u"\u20ac", None))
         self.duration_label.setText(QCoreApplication.translate("SessionDialog", u"Duration", None))
         self.duration_edit.setSuffix(QCoreApplication.translate("SessionDialog", u"h", None))
+        self.hourly_monthly_fee_label.setText(QCoreApplication.translate("SessionDialog", u"Monthly fee", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.general_tab), QCoreApplication.translate("SessionDialog", u"General", None))
         self.trainers_group.setTitle(QCoreApplication.translate("SessionDialog", u"Trainers", None))
         self.potential_trainers_group.setTitle(QCoreApplication.translate("SessionDialog", u"Potential trainers", None))

@@ -12,6 +12,7 @@ import re
 
 from PySide6.QtCore import QModelIndex, QPersistentModelIndex, Qt
 from PySide6.QtWidgets import QHeaderView, QMessageBox
+from sqlalchemy import select
 
 from memmer.gui import (
     MemmerDialog,
@@ -22,7 +23,9 @@ from memmer.gui import (
     error,
     warning,
 )
-from memmer.orm import Session, Member
+from memmer import HourlyFeeKey
+from memmer.orm import Session, Member, FixedCost
+from memmer.queries import compute_hourly_fee
 from memmer.utils import is_active
 
 
@@ -79,7 +82,16 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
         self.validator = FormValidator(self, self.save_button)
 
         self.validator.add_check(self.__check_name, [self.name_edit])
-        self.validator.add_check(self.__check_fee, [self.fixed_fee_edit])
+        self.validator.add_check(
+            self.__check_fee,
+            [self.fixed_fee_edit],
+            triggers=[self.fixed_fee_button.toggled],
+        )
+        self.validator.add_check(
+            self.__check_duration,
+            [self.duration_edit],
+            triggers=[self.hourly_fee_button.toggled],
+        )
 
     def __check_name(self) -> Optional[Issue]:
         name = self.name_edit.text().strip()
@@ -96,9 +108,38 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
         return None
 
     def __check_fee(self) -> Optional[Issue]:
-        if self.fixed_fee_edit.value() == 0:
+        if self.fixed_fee_button.isChecked() and self.fixed_fee_edit.value() == 0:
             return warning(self.tr("Participation will be free of charge"))
         return None
+
+    def __check_duration(self) -> Optional[Issue]:
+        if not self.hourly_fee_button.isChecked():
+            return None
+        if self.duration_edit.value() == 0:
+            return error(self.tr("Please enter the duration of the weekly lesson"))
+        if self.__hourly_rate is None:
+            return error(self.tr("No hourly fee is configured"))
+        if self.__hourly_rate == 0:
+            return warning(
+                self.tr(
+                    "Participation will be free of charge, as the hourly fee is zero"
+                )
+            )
+        return None
+
+    def __entered_duration(self) -> Decimal:
+        return Decimal(f"{self.duration_edit.value():.2f}")
+
+    def __update_hourly_fee(self, *_):
+        if self.__hourly_rate is None:
+            self.hourly_monthly_fee_value.setText("–")
+            return
+
+        fee = compute_hourly_fee(self.__entered_duration(), self.__hourly_rate)
+        # Formatted like the values in the spin boxes
+        self.hourly_monthly_fee_value.setText(
+            self.locale().toString(float(fee), "f", 2) + "€"
+        )
 
     def __create_models(self):
         trainers = self.session.trainers if self.session is not None else []
@@ -188,6 +229,7 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
         self.hourly_fee_button.toggled.connect(
             lambda checked: self.__hourly_fee_model_selected() if checked else None
         )
+        self.duration_edit.valueChanged.connect(self.__update_hourly_fee)
 
         self.trainer_table.activated.connect(self.__trainer_activated)
         self.trainer_table.model().rowsInserted.connect(self.__trainer_count_changed)
@@ -213,9 +255,14 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
 
         self.name_edit.setMaxLength(100)
 
-        # Would be saved without a fee
-        self.hourly_fee_button.setEnabled(False)
-        self.hourly_fee_button.setToolTip(self.tr("Not supported yet"))
+        def load_hourly_rate(sql_session):
+            assert sql_session is not None
+            return sql_session.scalar(
+                select(FixedCost.cost).where(FixedCost.name == HourlyFeeKey)
+            )
+
+        self.__hourly_rate: Optional[Decimal] = self.db().run_sync(load_hourly_rate)
+        self.__update_hourly_fee()
 
         if self.session is None:
             self.delete_button.setEnabled(False)
@@ -231,7 +278,8 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
         else:
             self.fee_stack.setCurrentWidget(self.hourly_fee_widget)
             self.hourly_fee_button.setChecked(True)
-            # TODO
+            assert self.session.duration is not None
+            self.duration_edit.setValue(float(self.session.duration))
 
     def __fixed_fee_model_selected(self):
         self.fee_stack.setCurrentWidget(self.fixed_fee_widget)
@@ -342,6 +390,7 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
         set_name = self.name_edit.text().strip()
         fixed_fee = self.fixed_fee_button.isChecked()
         set_fee = Decimal(f"{self.fixed_fee_edit.value():.2f}") if fixed_fee else None
+        set_duration = None if fixed_fee else self.__entered_duration()
 
         trainer_model = self.trainer_table.model()
         assert isinstance(trainer_model, MemberModel)
@@ -358,7 +407,9 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
             name_changed = fee_changed = trainers_changed = participants_changed = True
         else:
             name_changed = current.name != set_name
-            fee_changed = fixed_fee and current.membership_fee != set_fee
+            fee_changed = (
+                current.membership_fee != set_fee or current.duration != set_duration
+            )
             trainers_changed = {m.id for m in current.trainers} != set(trainer_ids)
             participants_changed = {m.id for m in current.members} != set(
                 participant_ids
@@ -382,8 +433,8 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
                 assert session is not None
 
             session.name = set_name
-            if set_fee is not None:
-                session.membership_fee = set_fee
+            session.membership_fee = set_fee
+            session.duration = set_duration
 
             sql_session.flush()
 
@@ -404,8 +455,8 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
                 snapshot = Session()
                 snapshot.id = new_id
                 snapshot.name = set_name
-                if set_fee is not None:
-                    snapshot.membership_fee = set_fee
+                snapshot.membership_fee = set_fee
+                snapshot.duration = set_duration
                 snapshot.trainers = set_trainers
                 snapshot.members = set_participants
                 self.sessions().append(snapshot)
@@ -414,8 +465,8 @@ class SessionDialog(MemmerDialog, Ui_SessionDialog):
             else:
                 assert current is not None
                 current.name = set_name
-                if set_fee is not None:
-                    current.membership_fee = set_fee
+                current.membership_fee = set_fee
+                current.duration = set_duration
                 if trainers_changed:
                     current.trainers = set_trainers
                 if participants_changed:

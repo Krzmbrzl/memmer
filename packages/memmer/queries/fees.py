@@ -61,6 +61,12 @@ def delete_all(collection, indices):
     return collection
 
 
+def compute_hourly_fee(duration: Decimal, hourly_fee: Decimal) -> Decimal:
+    """Monthly fee of a weekly lesson of ``duration`` hours, given the monthly fee
+    per weekly hour"""
+    return (duration * hourly_fee).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
 def get_session_fee(session: Session, course: morm.Session) -> Decimal:
     """The undiscounted monthly fee of participating in the given session"""
     if course.membership_fee is not None:
@@ -69,9 +75,7 @@ def get_session_fee(session: Session, course: morm.Session) -> Decimal:
     assert course.duration is not None
     hourly_fee = get_fixed_cost(session=session, key=HourlyFeeKey)
 
-    return (course.duration * hourly_fee).quantize(
-        Decimal("0.01"), rounding=ROUND_HALF_UP
-    )
+    return compute_hourly_fee(course.duration, hourly_fee)
 
 
 def compute_discount(

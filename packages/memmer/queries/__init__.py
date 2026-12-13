@@ -12,6 +12,7 @@ from .fees import (
     compute_total_fee,
     compute_discount,
     get_session_fee,
+    compute_hourly_fee,
     collect_fee_breakdown,
     FeeComponent,
     FeeBreakdown,

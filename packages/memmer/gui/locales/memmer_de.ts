@@ -611,7 +611,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+275"/>
+        <location line="+276"/>
         <source>Unknown</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1449,7 +1449,7 @@
 <context>
     <name>SessionDialog</name>
     <message>
-        <location filename="../SessionDialog.py" line="+87"/>
+        <location filename="../SessionDialog.py" line="+99"/>
         <source>Please enter a name</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1464,17 +1464,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+118"/>
-        <source>Not supported yet</source>
+        <location line="+7"/>
+        <source>Please enter the duration of the weekly lesson</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No hourly fee is configured</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+4"/>
+        <source>Participation will be free of charge, as the hourly fee is zero</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+144"/>
         <source>Create</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+69"/>
+        <location line="+70"/>
         <source>Database error</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1531,11 +1541,12 @@
     </message>
     <message>
         <location line="+29"/>
+        <location line="+50"/>
         <source>Monthly fee</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="-37"/>
         <source>€</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1550,7 +1561,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+48"/>
         <location line="+6"/>
         <source>Trainers</source>
         <translation type="unfinished"></translation>
