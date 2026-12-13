@@ -163,6 +163,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # The session was created and is owned by the controller's DB thread.
         self.__connected = True
         self.data_manager = DataManager(controller=self.db_controller)
+        # Pages fill their widgets when first opened; redo that with the new data
+        self.__opened_widgets.clear()
 
         self.__switch_to(self.main_menu)
 

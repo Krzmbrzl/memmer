@@ -35,6 +35,7 @@ class OverviewWidget(MemmerWidget, Ui_OverviewWidget):
         # The overview's source models, kept so the data signals can update them
         self.__member_model: Optional[MemberModel] = None
         self.__session_model: Optional[SessionModel] = None
+        self.__data_signals_connected = False
 
         self.__connect_signals()
 
@@ -101,7 +102,9 @@ class OverviewWidget(MemmerWidget, Ui_OverviewWidget):
 
             self.session_filter.attach(session_proxy)
 
-            self.__connect_data_signals()
+            if not self.__data_signals_connected:
+                self.__data_signals_connected = True
+                self.__connect_data_signals()
 
     def __connect_data_signals(self):
         """Keeps the tables in sync with member/session create/edit/delete.
