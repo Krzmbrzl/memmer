@@ -8,7 +8,7 @@ from .compiled_ui_files.ui_MainMenuWidget import Ui_MainMenuWidget
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QMessageBox
 
-from memmer.gui import MemmerWidget, FeeSettingsDialog
+from memmer.gui import MemmerWidget, FeeSettingsDialog, DiscountRulesDialog
 
 
 class MainMenuWidget(MemmerWidget, Ui_MainMenuWidget):
@@ -39,6 +39,8 @@ class MainMenuWidget(MemmerWidget, Ui_MainMenuWidget):
 
         self.fee_settings_button.clicked.connect(self.__edit_fee_settings)
 
+        self.discounts_button.clicked.connect(self.__edit_discounts)
+
     def __init_state(self):
         pass
 
@@ -48,6 +50,14 @@ class MainMenuWidget(MemmerWidget, Ui_MainMenuWidget):
             lambda: self.status_changed.emit(self.tr("Fee settings saved"))
         )
         # Modal, as other dialogs compute fees from these values
+        dialog.open()
+
+    def __edit_discounts(self):
+        dialog = DiscountRulesDialog(parent=self)
+        dialog.accepted.connect(
+            lambda: self.status_changed.emit(self.tr("Discount rules saved"))
+        )
+        # Modal, as other dialogs compute fees from these rules
         dialog.open()
 
     def __commit_changes(self):

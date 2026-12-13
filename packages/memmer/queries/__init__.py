@@ -10,6 +10,7 @@ from .fixed_costs import get_fixed_cost
 from .discounts import (
     Rule,
     load_rules,
+    save_rules,
     default_discount_rules,
     get_assigned_rule_ids,
     parse_percentages,

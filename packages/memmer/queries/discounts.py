@@ -169,6 +169,36 @@ def load_rules(session: Session) -> List[Rule]:
     return [Rule.from_row(row) for row in rows]
 
 
+def save_rules(session: Session, loaded: Sequence[Rule], rules: Sequence[Rule]):
+    """Stores the changes leading from the loaded rules to the given ones, keeping
+    rules that were added or left untouched elsewhere in between. New rules have
+    no id."""
+    before = {rule.id: rule for rule in loaded}
+    kept = {rule.id for rule in rules}
+    changed = [r for r in rules if r.id is None or before.get(r.id) != r]
+
+    for row in session.scalars(select(DiscountRule)):
+        if row.id in before and row.id not in kept:
+            session.delete(row)
+    session.flush()
+
+    rows = [
+        None if rule.id is None else session.get(DiscountRule, rule.id)
+        for rule in changed
+    ]
+    # Names are unique, so make way first in case rules swap theirs
+    for row in rows:
+        if row is not None:
+            row.name = "~renaming {}".format(row.id)
+    session.flush()
+
+    for rule, row in zip(changed, rows):
+        if row is None:
+            session.add(rule.to_row())
+        else:
+            rule.to_row(row)
+
+
 def get_assigned_rule_ids(session: Session, member_id: Optional[int]) -> FrozenSet[int]:
     if member_id is None:
         return frozenset()

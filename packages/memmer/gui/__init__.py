@@ -20,6 +20,8 @@ from .MemberDialog import MemberDialog
 from .SessionDialog import SessionDialog
 from .TallyResultDialog import TallyResultDialog
 from .FeeSettingsDialog import FeeSettingsDialog
+from .DiscountRuleDialog import DiscountRuleDialog
+from .DiscountRulesDialog import DiscountRulesDialog
 from .ConnectWidget import ConnectWidget
 from .MainMenuWidget import MainMenuWidget
 from .MainWindow import MainWindow

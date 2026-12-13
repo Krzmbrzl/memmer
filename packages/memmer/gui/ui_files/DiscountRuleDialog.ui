@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DiscountRuleDialog</class>
+ <widget class="QDialog" name="DiscountRuleDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>500</width>
+    <height>650</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Discount rule</string>
+  </property>
+  <layout class="QVBoxLayout" name="main_layout">
+   <item>
+    <layout class="QFormLayout" name="general_form">
+     <item row="0" column="0">
+      <widget class="QLabel" name="name_label">
+       <property name="text">
+        <string>Name</string>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="1">
+      <widget class="QLineEdit" name="name_edit">
+</widget>
+     </item>
+     <item row="1" column="0">
+      <widget class="QLabel" name="group_label">
+       <property name="text">
+        <string>Group</string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1">
+      <widget class="QComboBox" name="group_combo">
+       <property name="editable">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="1">
+      <widget class="QLabel" name="group_hint_label">
+       <property name="text">
+        <string>Of the rules in one group, only the cheapest applies. Discounts of different groups are combined.</string>
+       </property>
+       <property name="wordWrap">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="applies_group">
+     <property name="title">
+      <string>Applies to</string>
+     </property>
+     <layout class="QHBoxLayout" name="applies_layout">
+      <item>
+       <widget class="QCheckBox" name="base_fee_checkbox">
+        <property name="text">
+         <string>Base fee</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="fixed_sessions_checkbox">
+        <property name="text">
+         <string>Fixed-fee sessions</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="hourly_sessions_checkbox">
+        <property name="text">
+         <string>Hourly sessions</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="share_group">
+     <property name="title">
+      <string>Discount</string>
+     </property>
+     <layout class="QFormLayout" name="share_form">
+      <item row="0" column="0">
+       <widget class="QLabel" name="rank_label">
+        <property name="text">
+         <string>Count along</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="rank_combo">
+        <item>
+         <property name="text">
+          <string>Nothing (flat percentage)</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>The member's sessions</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>The member's weekly hours</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>The family members</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="percentages_label">
+        <property name="text">
+         <string>Percentages to pay</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QLineEdit" name="percentages_edit">
+</widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QLabel" name="percentages_hint_label">
+        <property name="text">
+         <string/>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="conditions_group">
+     <property name="title">
+      <string>Only for members who</string>
+     </property>
+     <layout class="QFormLayout" name="conditions_form">
+      <item row="0" column="0">
+       <widget class="QLabel" name="min_age_label">
+        <property name="text">
+         <string>are at least (years old)</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QSpinBox" name="min_age_spin">
+        <property name="specialValueText">
+         <string>Any</string>
+        </property>
+        <property name="minimum">
+         <number>-1</number>
+        </property>
+        <property name="maximum">
+         <number>150</number>
+        </property>
+        <property name="value">
+         <number>-1</number>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="max_age_label">
+        <property name="text">
+         <string>are at most (years old)</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QSpinBox" name="max_age_spin">
+        <property name="specialValueText">
+         <string>Any</string>
+        </property>
+        <property name="minimum">
+         <number>-1</number>
+        </property>
+        <property name="maximum">
+         <number>150</number>
+        </property>
+        <property name="value">
+         <number>-1</number>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="membership_label">
+        <property name="text">
+         <string>are members for at least (years)</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QSpinBox" name="membership_years_spin">
+        <property name="specialValueText">
+         <string>Any</string>
+        </property>
+        <property name="minimum">
+         <number>-1</number>
+        </property>
+        <property name="maximum">
+         <number>150</number>
+        </property>
+        <property name="value">
+         <number>-1</number>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="trainer_label">
+        <property name="text">
+         <string>are trainers</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QComboBox" name="trainer_combo">
+        <item>
+         <property name="text">
+          <string>Doesn't matter</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Yes</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>No</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="honorary_label">
+        <property name="text">
+         <string>are honorary members</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QComboBox" name="honorary_combo">
+        <item>
+         <property name="text">
+          <string>Doesn't matter</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Yes</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>No</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item row="5" column="1">
+       <widget class="QCheckBox" name="assigned_checkbox">
+        <property name="text">
+         <string>have been assigned this discount</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="family_group">
+     <property name="title">
+      <string>Family</string>
+     </property>
+     <layout class="QFormLayout" name="family_form">
+      <item row="0" column="0">
+       <widget class="QLabel" name="min_children_label">
+        <property name="text">
+         <string>Minimum number of children</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QSpinBox" name="min_children_spin">
+        <property name="specialValueText">
+         <string>Any</string>
+        </property>
+        <property name="minimum">
+         <number>-1</number>
+        </property>
+        <property name="maximum">
+         <number>150</number>
+        </property>
+        <property name="value">
+         <number>-1</number>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="min_adults_label">
+        <property name="text">
+         <string>Minimum number of adults</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QSpinBox" name="min_adults_spin">
+        <property name="specialValueText">
+         <string>Any</string>
+        </property>
+        <property name="minimum">
+         <number>-1</number>
+        </property>
+        <property name="maximum">
+         <number>150</number>
+        </property>
+        <property name="value">
+         <number>-1</number>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="max_adults_label">
+        <property name="text">
+         <string>Maximum number of adults</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QSpinBox" name="max_adults_spin">
+        <property name="specialValueText">
+         <string>Any</string>
+        </property>
+        <property name="minimum">
+         <number>-1</number>
+        </property>
+        <property name="maximum">
+         <number>150</number>
+        </property>
+        <property name="value">
+         <number>-1</number>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="ranked_adults_label">
+        <property name="text">
+         <string>Adults taking part in the ranking</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QSpinBox" name="ranked_adults_spin">
+        <property name="specialValueText">
+         <string>All</string>
+        </property>
+        <property name="minimum">
+         <number>-1</number>
+        </property>
+        <property name="maximum">
+         <number>150</number>
+        </property>
+        <property name="value">
+         <number>-1</number>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="button_layout">
+     <item>
+      <spacer name="button_spacer">
+       <property name="orientation">
+        <enum>Qt::Orientation::Horizontal</enum>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="cancel_button">
+       <property name="text">
+        <string>Cancel</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="ok_button">
+       <property name="text">
+        <string>OK</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
