@@ -69,6 +69,23 @@ passwords into the GUI:
 1. The password for authenticating the _database-intern_ user 
 2. The password for authenticating the _remote host_ user via SSH
 
+## Mail
+
+Memmer can prepare entry and exit confirmations and send bulk mails through the club's own mail account. Nothing is sent without you having
+reviewed it in the mail outbox.
+
+1. Under _Mail settings_, enter the SMTP server, the sender address and your login. The password is kept in your operating system's credential store
+   (and asked for when sending, if there is none). Some providers require an _app password_; logging in via OAuth2 isn't supported.
+2. Still there, enable the confirmations you want and adjust their texts. Both are disabled by default. Commit these changes.
+3. Confirmations are prepared when you add a member or set an exit date, and are offered for sending after you have committed.
+
+Note:
+- "Sent" means that your mail server has accepted the mail. Bounces arrive in the sender's (or reply-to) mailbox.
+- If you send from your own domain, make sure its SPF, DKIM and DMARC records are set up, or the mails may be classified as spam.
+- The mail server processes your members' data on your behalf, which may require a data processing agreement (GDPR).
+- Bulk mail is meant for club business. Advertising needs the recipients' consent, which memmer doesn't manage.
+- The texts of finished mails are removed from the database after 90 days.
+
 ## Upgrading
 
 A new version of memmer may require a new database schema. In that case, memmer refuses to connect to the database. To upgrade it

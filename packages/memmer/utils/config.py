@@ -22,6 +22,7 @@ class ConfigKey(Enum):
 
     TALLY_DIR = "tally_out_dir"
     MEMBER_LIST_DIR = "member_list_out_dir"
+    MAIL_USER = "mail_user"
 
 
 class ConnectType(Enum):
@@ -51,6 +52,7 @@ class MemmerConfig:
 
     tally_dir: Optional[str] = None
     member_list_dir: Optional[str] = None
+    mail_user: Optional[str] = None
 
     def __getitem__(self, key: ConfigKey):
         assert str(key.name.lower()) in dir(self)

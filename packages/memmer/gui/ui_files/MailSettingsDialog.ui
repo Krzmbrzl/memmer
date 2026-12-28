@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MailSettingsDialog</class>
+ <widget class="QDialog" name="MailSettingsDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>640</width>
+    <height>640</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Mail settings</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QTabWidget" name="tabs">
+     <widget class="QWidget" name="account_tab">
+      <attribute name="title">
+       <string>Account</string>
+      </attribute>
+      <layout class="QFormLayout" name="accountLayout">
+       <item row="0" column="0">
+        <widget class="QLabel" name="host_label">
+         <property name="text">
+          <string>SMTP server</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QLineEdit" name="host_edit"/>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="port_label">
+         <property name="text">
+          <string>Port</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QSpinBox" name="port_edit">
+         <property name="minimum">
+          <number>1</number>
+         </property>
+         <property name="maximum">
+          <number>65535</number>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="security_label">
+         <property name="text">
+          <string>Encryption</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QComboBox" name="security_combo"/>
+       </item>
+       <item row="3" column="0">
+        <widget class="QLabel" name="sender_address_label">
+         <property name="text">
+          <string>Sender address</string>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="1">
+        <widget class="QLineEdit" name="sender_address_edit"/>
+       </item>
+       <item row="4" column="0">
+        <widget class="QLabel" name="sender_name_label">
+         <property name="text">
+          <string>Sender name</string>
+         </property>
+        </widget>
+       </item>
+       <item row="4" column="1">
+        <widget class="QLineEdit" name="sender_name_edit"/>
+       </item>
+       <item row="5" column="0">
+        <widget class="QLabel" name="reply_to_label">
+         <property name="text">
+          <string>Reply-to address</string>
+         </property>
+        </widget>
+       </item>
+       <item row="5" column="1">
+        <widget class="QLineEdit" name="reply_to_edit"/>
+       </item>
+       <item row="6" column="0">
+        <widget class="QLabel" name="delay_label">
+         <property name="text">
+          <string>Pause between mails</string>
+         </property>
+        </widget>
+       </item>
+       <item row="6" column="1">
+        <widget class="QDoubleSpinBox" name="delay_edit">
+         <property name="suffix">
+          <string> s</string>
+         </property>
+        </widget>
+       </item>
+       <item row="7" column="0">
+        <widget class="QLabel" name="club_name_label">
+         <property name="text">
+          <string>Club name</string>
+         </property>
+        </widget>
+       </item>
+       <item row="7" column="1">
+        <widget class="QLineEdit" name="club_name_edit"/>
+       </item>
+       <item row="8" column="0">
+        <widget class="QLabel" name="contact_person_label">
+         <property name="text">
+          <string>Contact person</string>
+         </property>
+        </widget>
+       </item>
+       <item row="8" column="1">
+        <widget class="QLineEdit" name="contact_person_edit"/>
+       </item>
+       <item row="9" column="0">
+        <widget class="QLabel" name="user_label">
+         <property name="text">
+          <string>User name (this computer)</string>
+         </property>
+        </widget>
+       </item>
+       <item row="9" column="1">
+        <widget class="QLineEdit" name="user_edit"/>
+       </item>
+       <item row="10" column="0">
+        <widget class="QLabel" name="password_label">
+         <property name="text">
+          <string>Password (this computer)</string>
+         </property>
+        </widget>
+       </item>
+       <item row="10" column="1">
+        <widget class="QLineEdit" name="password_edit">
+         <property name="echoMode">
+          <enum>QLineEdit::EchoMode::Password</enum>
+         </property>
+         <property name="placeholderText">
+          <string>Leave empty to keep the stored one</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="template_tab">
+      <attribute name="title">
+       <string>Templates</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="templateLayout">
+       <item>
+        <widget class="QComboBox" name="kind_combo"/>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="enabled_checkbox">
+         <property name="text">
+          <string>Prepare this mail automatically</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLineEdit" name="subject_edit"/>
+       </item>
+       <item>
+        <widget class="QPlainTextEdit" name="body_edit"/>
+       </item>
+       <item>
+        <widget class="QLabel" name="placeholder_label">
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPlainTextEdit" name="preview">
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="templateButtonLayout">
+         <item>
+          <widget class="QPushButton" name="reset_button">
+           <property name="text">
+            <string>Restore default text</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="buttonSpacer">
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="buttonLayout">
+     <item>
+      <spacer name="buttonSpacer">
+       <property name="orientation">
+        <enum>Qt::Orientation::Horizontal</enum>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="cancel_button">
+       <property name="text">
+        <string>Cancel</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="save_button">
+       <property name="text">
+        <string>Save</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

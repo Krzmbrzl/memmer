@@ -1,0 +1,12 @@
+Membership confirmation
+
+Hello $first_name $last_name,
+
+we are happy to welcome you as a member. Your membership starts on $entry_date.
+
+Signed up for: $sessions
+Monthly fee: $monthly_fee
+
+Kind regards
+$contact_person
+$club_name

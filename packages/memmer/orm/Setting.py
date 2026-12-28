@@ -30,6 +30,11 @@ class Setting(Base):
     # JSON-encoded list of named column-selection templates for member lists.
     MEMBER_LIST_TEMPLATES = "member_list_templates"
 
+    # JSON-encoded mail templates and account (without any credentials)
+    MAIL_TEMPLATE_ENTRY = "mail_template_entry"
+    MAIL_TEMPLATE_EXIT = "mail_template_exit"
+    MAIL_ACCOUNT = "mail_account"
+
     CLUB_NAME = "club_name"
     CLUB_NUMBER = "club_number"
     CLUB_FOUNDING_YEAR = "club_founding_year"

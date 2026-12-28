@@ -74,6 +74,8 @@ from memmer.queries import (
     evaluate_monthly_fee,
     get_assigned_rule_ids,
     set_relatives,
+    sync_lifecycle_mails,
+    cancel_for_deleted_member,
 )
 
 from sqlalchemy import select
@@ -1192,6 +1194,7 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
             with atomic(session):
                 stored = session.get(Member, member_id)
                 if stored is not None:
+                    cancel_for_deleted_member(session, stored.id)
                     session.delete(stored)
 
         def on_deleted(_):
@@ -1338,6 +1341,8 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                     # Others may have changed the member since it was loaded
                     session.expire(member)
 
+                previous_exit_date = member.exit_date
+
                 for field, value in changed_scalars.items():
                     setattr(member, field, value)
 
@@ -1390,15 +1395,28 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                     )
 
                 session.flush()
+
+                # A mail that can't be prepared, e.g. due to a broken template,
+                # mustn't keep the member from being saved
+                mail_problem = None
+                try:
+                    with atomic(session):
+                        sync_lifecycle_mails(
+                            session, member, member_id is None, previous_exit_date
+                        )
+                except Exception as error:  # noqa: BLE001 - reported to the user
+                    mail_problem = str(error)
+
                 return (
                     member.id,
                     {s.id for s in member.participating_sessions},
                     {field: getattr(member, field) for field in scalars},
                     [(f.reason, f.amount) for f in member.one_time_fees],
+                    mail_problem,
                 )
 
         def on_saved(result):
-            member_id, session_ids, stored_scalars, stored_fees = result
+            member_id, session_ids, stored_scalars, stored_fees, mail_problem = result
             participated = [s for s in self.sessions() if s.id in session_ids]
 
             # Update the detached snapshot in place, reusing the shared Session
@@ -1429,6 +1447,15 @@ class MemberDialog(MemmerDialog, Ui_MemberDialog):
                 ]
                 if changed:
                     self.parent_mainwindow().member_changed.emit(current)
+            if mail_problem is not None:
+                QMessageBox.warning(
+                    self,
+                    self.tr("Mail not prepared"),
+                    self.tr(
+                        "The member has been saved, but the confirmation mail could "
+                        "not be prepared. Reason given:\n{error}"
+                    ).format(error=mail_problem),
+                )
             self.accept()
 
         self.submit_once(

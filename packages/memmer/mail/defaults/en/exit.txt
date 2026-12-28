@@ -1,0 +1,11 @@
+Confirmation of your exit
+
+Hello $first_name $last_name,
+
+we confirm that your membership ends on $exit_date.
+
+Thank you for your time with us.
+
+Kind regards
+$contact_person
+$club_name

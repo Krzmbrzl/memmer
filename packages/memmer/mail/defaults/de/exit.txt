@@ -1,0 +1,11 @@
+Austrittsbestätigung
+
+Hallo $first_name $last_name,
+
+hiermit bestätigen wir deinen Austritt zum $exit_date.
+
+Vielen Dank für die gemeinsame Zeit.
+
+Viele Grüße
+$contact_person
+$club_name

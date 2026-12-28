@@ -11,3 +11,4 @@ from .Setting import Setting
 from .Tally import Tally
 from .DiscountRule import DiscountRule, RankBy
 from .MemberDiscount import MemberDiscount
+from .MailMessage import MailMessage, MailKind, MailStatus

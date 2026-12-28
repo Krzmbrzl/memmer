@@ -15,6 +15,7 @@ from .MemmerWidget import MemmerWidget, MemmerDialog
 from .FormValidator import FormValidator, Issue, Severity, error, warning
 from .FilterWidget import FilterWidget
 from .PathSelectorWidget import PathSelectorWidget
+from .MailSender import MailSender
 
 from .MemberDialog import MemberDialog
 from .SessionDialog import SessionDialog
@@ -22,6 +23,9 @@ from .TallyResultDialog import TallyResultDialog
 from .FeeSettingsDialog import FeeSettingsDialog
 from .DiscountRuleDialog import DiscountRuleDialog
 from .DiscountRulesDialog import DiscountRulesDialog
+from .MailOutboxDialog import MailOutboxDialog
+from .MailSettingsDialog import MailSettingsDialog
+from .BulkMailDialog import BulkMailDialog
 from .ConnectWidget import ConnectWidget
 from .MainMenuWidget import MainMenuWidget
 from .MainWindow import MainWindow

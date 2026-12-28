@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>BulkMailDialog</class>
+ <widget class="QDialog" name="BulkMailDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>720</width>
+    <height>720</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Bulk mail</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QComboBox" name="selection_combo"/>
+   </item>
+   <item>
+    <widget class="QListWidget" name="session_list"/>
+   </item>
+   <item>
+    <widget class="QWidget" name="filter_container">
+     <layout class="QVBoxLayout" name="filter_layout"/>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTableView" name="member_table"/>
+   </item>
+   <item>
+    <widget class="QLabel" name="count_label"/>
+   </item>
+   <item>
+    <widget class="QLineEdit" name="subject_edit">
+     <property name="placeholderText">
+      <string>Subject</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPlainTextEdit" name="body_edit">
+     <property name="placeholderText">
+      <string>Message</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="placeholder_label">
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="buttonLayout">
+     <item>
+      <spacer name="buttonSpacer">
+       <property name="orientation">
+        <enum>Qt::Orientation::Horizontal</enum>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="cancel_button">
+       <property name="text">
+        <string>Cancel</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="queue_button">
+       <property name="text">
+        <string>Add to outbox</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

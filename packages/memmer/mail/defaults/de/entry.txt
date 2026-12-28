@@ -1,0 +1,12 @@
+Aufnahmebestätigung
+
+Hallo $first_name $last_name,
+
+wir freuen uns, dich als Mitglied begrüßen zu dürfen. Deine Mitgliedschaft beginnt am $entry_date.
+
+Angemeldet für: $sessions
+Monatsbeitrag: $monthly_fee
+
+Viele Grüße
+$contact_person
+$club_name

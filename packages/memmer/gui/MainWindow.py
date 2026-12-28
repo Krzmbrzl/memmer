@@ -45,7 +45,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.__shutting_down = False
         # Set once the shutdown is complete
         self.__may_close = False
-        # Whether a tally or a member list is being created
+        # Whether a tally or a member list is being created, or mails are being sent
         self.__busy = False
         self.__showing_error = False
         self.__opened_widgets: Set[MemmerWidget] = set()
@@ -66,6 +66,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.main_menu.disconnect_requested.connect(self.__disconnect)
         self.main_menu.status_changed.connect(self.__status_update)
+        # Don't quit while mails are being sent
+        self.main_menu.busy_changed.connect(self.__busy_changed)
         self.main_menu.overview_page_requested.connect(
             lambda: self.__switch_to(self.overview_page)
         )
