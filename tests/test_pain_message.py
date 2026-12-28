@@ -21,7 +21,7 @@ from memmer.queries.tally import Asset, create_tally
 
 from tests.gui_case import new_member
 
-SCHEMA = Path(__file__).parent.parent / "resources" / "pain.008.001.11.xsd"
+SCHEMA = Path(__file__).parent.parent / "resources" / "pain.008.001.08.xsd"
 
 
 class TestPainMessage(unittest.TestCase):

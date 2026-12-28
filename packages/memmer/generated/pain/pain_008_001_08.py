@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from decimal import Decimal
-from enum import Enum
+from enum import StrEnum
 
-from xsdata.models.datatype import XmlDate, XmlDateTime, XmlPeriod
+from xsdata.models.datatype import XmlDate, XmlDateTime
 
-__NAMESPACE__ = "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11"
+__NAMESPACE__ = "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08"
 
 
 @dataclass(kw_only=True)
@@ -16,7 +16,7 @@ class AccountSchemeName1Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 4,
         },
@@ -26,7 +26,7 @@ class AccountSchemeName1Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -51,7 +51,7 @@ class ActiveOrHistoricCurrencyAndAmount:
     )
 
 
-class AddressType2Code(Enum):
+class AddressType2Code(StrEnum):
     ADDR = "ADDR"
     PBOX = "PBOX"
     HOME = "HOME"
@@ -60,12 +60,7 @@ class AddressType2Code(Enum):
     DLVY = "DLVY"
 
 
-class AdviceType1Code(Enum):
-    ADWD = "ADWD"
-    ADND = "ADND"
-
-
-class Authorisation1Code(Enum):
+class Authorisation1Code(StrEnum):
     AUTH = "AUTH"
     FDET = "FDET"
     FSUM = "FSUM"
@@ -79,7 +74,7 @@ class CashAccountType2Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 4,
         },
@@ -89,7 +84,7 @@ class CashAccountType2Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -103,7 +98,7 @@ class CategoryPurpose1Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 4,
         },
@@ -113,14 +108,14 @@ class CategoryPurpose1Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
     )
 
 
-class ChargeBearerType1Code(Enum):
+class ChargeBearerType1Code(StrEnum):
     DEBT = "DEBT"
     CRED = "CRED"
     SHAR = "SHAR"
@@ -134,7 +129,7 @@ class ClearingSystemIdentification2Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 5,
         },
@@ -144,40 +139,16 @@ class ClearingSystemIdentification2Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
     )
 
 
-class CreditDebitCode(Enum):
+class CreditDebitCode(StrEnum):
     CRDT = "CRDT"
     DBIT = "DBIT"
-
-
-@dataclass(kw_only=True)
-class CreditorReferenceType2Choice:
-    cd: None | str = field(
-        default=None,
-        metadata={
-            "name": "Cd",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-            "min_length": 1,
-            "max_length": 4,
-        },
-    )
-    prtry: None | str = field(
-        default=None,
-        metadata={
-            "name": "Prtry",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-            "min_length": 1,
-            "max_length": 35,
-        },
-    )
 
 
 @dataclass(kw_only=True)
@@ -186,7 +157,7 @@ class DateAndPlaceOfBirth1:
         metadata={
             "name": "BirthDt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
     prvc_of_birth: None | str = field(
@@ -194,7 +165,7 @@ class DateAndPlaceOfBirth1:
         metadata={
             "name": "PrvcOfBirth",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -203,7 +174,7 @@ class DateAndPlaceOfBirth1:
         metadata={
             "name": "CityOfBirth",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         }
@@ -212,7 +183,7 @@ class DateAndPlaceOfBirth1:
         metadata={
             "name": "CtryOfBirth",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[A-Z]{2,2}",
         }
     )
@@ -224,26 +195,26 @@ class DatePeriod2:
         metadata={
             "name": "FrDt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
     to_dt: XmlDate = field(
         metadata={
             "name": "ToDt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
 
 
 @dataclass(kw_only=True)
-class DateType2Choice:
+class DiscountAmountType1Choice:
     cd: None | str = field(
         default=None,
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 4,
         },
@@ -253,31 +224,7 @@ class DateType2Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-            "min_length": 1,
-            "max_length": 35,
-        },
-    )
-
-
-@dataclass(kw_only=True)
-class DocumentAmountType1Choice:
-    cd: None | str = field(
-        default=None,
-        metadata={
-            "name": "Cd",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-            "min_length": 1,
-            "max_length": 4,
-        },
-    )
-    prtry: None | str = field(
-        default=None,
-        metadata={
-            "name": "Prtry",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -291,7 +238,7 @@ class DocumentLineType1Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 4,
         },
@@ -301,35 +248,39 @@ class DocumentLineType1Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
     )
 
 
-@dataclass(kw_only=True)
-class DocumentType2Choice:
-    cd: None | str = field(
-        default=None,
-        metadata={
-            "name": "Cd",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-            "min_length": 1,
-            "max_length": 4,
-        },
-    )
-    prtry: None | str = field(
-        default=None,
-        metadata={
-            "name": "Prtry",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-            "min_length": 1,
-            "max_length": 35,
-        },
-    )
+class DocumentType3Code(StrEnum):
+    RADM = "RADM"
+    RPIN = "RPIN"
+    FXDR = "FXDR"
+    DISP = "DISP"
+    PUOR = "PUOR"
+    SCOR = "SCOR"
+
+
+class DocumentType6Code(StrEnum):
+    MSIN = "MSIN"
+    CNFA = "CNFA"
+    DNFA = "DNFA"
+    CINV = "CINV"
+    CREN = "CREN"
+    DEBN = "DEBN"
+    HIRI = "HIRI"
+    SBIN = "SBIN"
+    CMCN = "CMCN"
+    SOAC = "SOAC"
+    DISP = "DISP"
+    BOLD = "BOLD"
+    VCHR = "VCHR"
+    AROI = "AROI"
+    TSUT = "TSUT"
+    PUOR = "PUOR"
 
 
 @dataclass(kw_only=True)
@@ -339,7 +290,7 @@ class FinancialIdentificationSchemeName1Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 4,
         },
@@ -349,14 +300,14 @@ class FinancialIdentificationSchemeName1Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
     )
 
 
-class Frequency6Code(Enum):
+class Frequency6Code(StrEnum):
     YEAR = "YEAR"
     MNTH = "MNTH"
     QURT = "QURT"
@@ -375,7 +326,7 @@ class GarnishmentType1Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 4,
         },
@@ -385,7 +336,7 @@ class GarnishmentType1Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -398,7 +349,7 @@ class GenericIdentification30:
         metadata={
             "name": "Id",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[a-zA-Z0-9]{4}",
         }
     )
@@ -406,7 +357,7 @@ class GenericIdentification30:
         metadata={
             "name": "Issr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         }
@@ -416,7 +367,7 @@ class GenericIdentification30:
         metadata={
             "name": "SchmeNm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -430,7 +381,7 @@ class LocalInstrument2Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -440,7 +391,7 @@ class LocalInstrument2Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -454,7 +405,7 @@ class MandateSetupReason1Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 4,
         },
@@ -464,14 +415,14 @@ class MandateSetupReason1Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 70,
         },
     )
 
 
-class NamePrefix2Code(Enum):
+class NamePrefix2Code(StrEnum):
     DOCT = "DOCT"
     MADM = "MADM"
     MISS = "MISS"
@@ -486,7 +437,7 @@ class OrganisationIdentificationSchemeName1Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 4,
         },
@@ -496,7 +447,7 @@ class OrganisationIdentificationSchemeName1Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -509,7 +460,7 @@ class OtherContact1:
         metadata={
             "name": "ChanlTp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 4,
         }
@@ -519,7 +470,7 @@ class OtherContact1:
         metadata={
             "name": "Id",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 128,
         },
@@ -533,7 +484,7 @@ class PaymentIdentification6:
         metadata={
             "name": "InstrId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -542,7 +493,7 @@ class PaymentIdentification6:
         metadata={
             "name": "EndToEndId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         }
@@ -552,13 +503,13 @@ class PaymentIdentification6:
         metadata={
             "name": "UETR",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}",
         },
     )
 
 
-class PaymentMethod2Code(Enum):
+class PaymentMethod2Code(StrEnum):
     DD = "DD"
 
 
@@ -569,7 +520,7 @@ class PersonIdentificationSchemeName1Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 4,
         },
@@ -579,23 +530,22 @@ class PersonIdentificationSchemeName1Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
     )
 
 
-class PreferredContactMethod2Code(Enum):
-    MAIL = "MAIL"
-    FAXX = "FAXX"
+class PreferredContactMethod1Code(StrEnum):
     LETT = "LETT"
-    CELL = "CELL"
-    ONLI = "ONLI"
+    MAIL = "MAIL"
     PHON = "PHON"
+    FAXX = "FAXX"
+    CELL = "CELL"
 
 
-class Priority2Code(Enum):
+class Priority2Code(StrEnum):
     HIGH = "HIGH"
     NORM = "NORM"
 
@@ -607,7 +557,7 @@ class ProxyAccountType1Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 4,
         },
@@ -617,7 +567,7 @@ class ProxyAccountType1Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -631,7 +581,7 @@ class Purpose2Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 4,
         },
@@ -641,7 +591,7 @@ class Purpose2Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -655,7 +605,7 @@ class RegulatoryAuthority2:
         metadata={
             "name": "Nm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 140,
         },
@@ -665,19 +615,19 @@ class RegulatoryAuthority2:
         metadata={
             "name": "Ctry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[A-Z]{2,2}",
         },
     )
 
 
-class RegulatoryReportingType1Code(Enum):
+class RegulatoryReportingType1Code(StrEnum):
     CRED = "CRED"
     DEBT = "DEBT"
     BOTH = "BOTH"
 
 
-class RemittanceLocationMethod2Code(Enum):
+class RemittanceLocationMethod2Code(StrEnum):
     FAXI = "FAXI"
     EDIC = "EDIC"
     URID = "URID"
@@ -686,7 +636,7 @@ class RemittanceLocationMethod2Code(Enum):
     SMSM = "SMSM"
 
 
-class SequenceType3Code(Enum):
+class SequenceType3Code(StrEnum):
     FRST = "FRST"
     RCUR = "RCUR"
     FNAL = "FNAL"
@@ -701,7 +651,7 @@ class ServiceLevel8Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 4,
         },
@@ -711,7 +661,7 @@ class ServiceLevel8Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -730,13 +680,37 @@ class SupplementaryDataEnvelope1:
 
 
 @dataclass(kw_only=True)
+class TaxAmountType1Choice:
+    cd: None | str = field(
+        default=None,
+        metadata={
+            "name": "Cd",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+            "min_length": 1,
+            "max_length": 4,
+        },
+    )
+    prtry: None | str = field(
+        default=None,
+        metadata={
+            "name": "Prtry",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+            "min_length": 1,
+            "max_length": 35,
+        },
+    )
+
+
+@dataclass(kw_only=True)
 class TaxAuthorisation1:
     titl: None | str = field(
         default=None,
         metadata={
             "name": "Titl",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -746,7 +720,7 @@ class TaxAuthorisation1:
         metadata={
             "name": "Nm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 140,
         },
@@ -760,7 +734,7 @@ class TaxParty1:
         metadata={
             "name": "TaxId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -770,7 +744,7 @@ class TaxParty1:
         metadata={
             "name": "RegnId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -780,14 +754,14 @@ class TaxParty1:
         metadata={
             "name": "TaxTp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
     )
 
 
-class TaxRecordPeriod1Code(Enum):
+class TaxRecordPeriod1Code(StrEnum):
     MM01 = "MM01"
     MM02 = "MM02"
     MM03 = "MM03"
@@ -815,7 +789,7 @@ class AddressType3Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     prtry: None | GenericIdentification30 = field(
@@ -823,29 +797,7 @@ class AddressType3Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-        },
-    )
-
-
-@dataclass(kw_only=True)
-class AdviceType1Choice:
-    cd: None | AdviceType1Code = field(
-        default=None,
-        metadata={
-            "name": "Cd",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-        },
-    )
-    prtry: None | str = field(
-        default=None,
-        metadata={
-            "name": "Prtry",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-            "min_length": 1,
-            "max_length": 35,
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
@@ -857,7 +809,7 @@ class Authorisation1Choice:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     prtry: None | str = field(
@@ -865,7 +817,7 @@ class Authorisation1Choice:
         metadata={
             "name": "Prtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 128,
         },
@@ -879,14 +831,14 @@ class ClearingSystemMemberIdentification2:
         metadata={
             "name": "ClrSysId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     mmb_id: str = field(
         metadata={
             "name": "MmbId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         }
@@ -894,13 +846,13 @@ class ClearingSystemMemberIdentification2:
 
 
 @dataclass(kw_only=True)
-class Contact13:
+class Contact4:
     nm_prfx: None | NamePrefix2Code = field(
         default=None,
         metadata={
             "name": "NmPrfx",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     nm: None | str = field(
@@ -908,7 +860,7 @@ class Contact13:
         metadata={
             "name": "Nm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 140,
         },
@@ -918,7 +870,7 @@ class Contact13:
         metadata={
             "name": "PhneNb",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"\+[0-9]{1,3}-[0-9()+\-]{1,30}",
         },
     )
@@ -927,7 +879,7 @@ class Contact13:
         metadata={
             "name": "MobNb",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"\+[0-9]{1,3}-[0-9()+\-]{1,30}",
         },
     )
@@ -936,18 +888,8 @@ class Contact13:
         metadata={
             "name": "FaxNb",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"\+[0-9]{1,3}-[0-9()+\-]{1,30}",
-        },
-    )
-    urladr: None | str = field(
-        default=None,
-        metadata={
-            "name": "URLAdr",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-            "min_length": 1,
-            "max_length": 2048,
         },
     )
     email_adr: None | str = field(
@@ -955,9 +897,9 @@ class Contact13:
         metadata={
             "name": "EmailAdr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
-            "max_length": 256,
+            "max_length": 2048,
         },
     )
     email_purp: None | str = field(
@@ -965,7 +907,7 @@ class Contact13:
         metadata={
             "name": "EmailPurp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -975,7 +917,7 @@ class Contact13:
         metadata={
             "name": "JobTitl",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -985,7 +927,7 @@ class Contact13:
         metadata={
             "name": "Rspnsblty",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -995,7 +937,7 @@ class Contact13:
         metadata={
             "name": "Dept",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 70,
         },
@@ -1005,34 +947,35 @@ class Contact13:
         metadata={
             "name": "Othr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    prefrd_mtd: None | PreferredContactMethod2Code = field(
+    prefrd_mtd: None | PreferredContactMethod1Code = field(
         default=None,
         metadata={
             "name": "PrefrdMtd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class CreditorReferenceType3:
-    cd_or_prtry: CreditorReferenceType2Choice = field(
-        metadata={
-            "name": "CdOrPrtry",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-        }
-    )
-    issr: None | str = field(
+class CreditorReferenceType1Choice:
+    cd: None | DocumentType3Code = field(
         default=None,
         metadata={
-            "name": "Issr",
+            "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    prtry: None | str = field(
+        default=None,
+        metadata={
+            "name": "Prtry",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1040,19 +983,20 @@ class CreditorReferenceType3:
 
 
 @dataclass(kw_only=True)
-class DateAndType1:
-    tp: DateType2Choice = field(
+class DiscountAmountAndType1:
+    tp: None | DiscountAmountType1Choice = field(
+        default=None,
         metadata={
             "name": "Tp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-        }
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
     )
-    dt: XmlDate = field(
+    amt: ActiveOrHistoricCurrencyAndAmount = field(
         metadata={
-            "name": "Dt",
+            "name": "Amt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
 
@@ -1063,7 +1007,7 @@ class DocumentAdjustment1:
         metadata={
             "name": "Amt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
     cdt_dbt_ind: None | CreditDebitCode = field(
@@ -1071,7 +1015,7 @@ class DocumentAdjustment1:
         metadata={
             "name": "CdtDbtInd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     rsn: None | str = field(
@@ -1079,7 +1023,7 @@ class DocumentAdjustment1:
         metadata={
             "name": "Rsn",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 4,
         },
@@ -1089,28 +1033,10 @@ class DocumentAdjustment1:
         metadata={
             "name": "AddtlInf",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 140,
         },
-    )
-
-
-@dataclass(kw_only=True)
-class DocumentAmount1:
-    tp: DocumentAmountType1Choice = field(
-        metadata={
-            "name": "Tp",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-        }
-    )
-    amt: ActiveOrHistoricCurrencyAndAmount = field(
-        metadata={
-            "name": "Amt",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-        }
     )
 
 
@@ -1120,7 +1046,7 @@ class DocumentLineType1:
         metadata={
             "name": "CdOrPrtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
     issr: None | str = field(
@@ -1128,28 +1054,7 @@ class DocumentLineType1:
         metadata={
             "name": "Issr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-            "min_length": 1,
-            "max_length": 35,
-        },
-    )
-
-
-@dataclass(kw_only=True)
-class DocumentType1:
-    cd_or_prtry: DocumentType2Choice = field(
-        metadata={
-            "name": "CdOrPrtry",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-        }
-    )
-    issr: None | str = field(
-        default=None,
-        metadata={
-            "name": "Issr",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1162,14 +1067,14 @@ class FrequencyAndMoment1:
         metadata={
             "name": "Tp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
     pt_in_tm: str = field(
         metadata={
             "name": "PtInTm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[0-9]{2}",
         }
     )
@@ -1181,14 +1086,14 @@ class FrequencyPeriod1:
         metadata={
             "name": "Tp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
     cnt_per_prd: Decimal = field(
         metadata={
             "name": "CntPerPrd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "total_digits": 18,
             "fraction_digits": 17,
         }
@@ -1201,7 +1106,7 @@ class GarnishmentType1:
         metadata={
             "name": "CdOrPrtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
     issr: None | str = field(
@@ -1209,7 +1114,7 @@ class GarnishmentType1:
         metadata={
             "name": "Issr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1222,7 +1127,7 @@ class GenericAccountIdentification1:
         metadata={
             "name": "Id",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 34,
         }
@@ -1232,7 +1137,7 @@ class GenericAccountIdentification1:
         metadata={
             "name": "SchmeNm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     issr: None | str = field(
@@ -1240,7 +1145,7 @@ class GenericAccountIdentification1:
         metadata={
             "name": "Issr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1253,7 +1158,7 @@ class GenericFinancialIdentification1:
         metadata={
             "name": "Id",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         }
@@ -1263,7 +1168,7 @@ class GenericFinancialIdentification1:
         metadata={
             "name": "SchmeNm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     issr: None | str = field(
@@ -1271,7 +1176,7 @@ class GenericFinancialIdentification1:
         metadata={
             "name": "Issr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1279,14 +1184,14 @@ class GenericFinancialIdentification1:
 
 
 @dataclass(kw_only=True)
-class GenericOrganisationIdentification3:
+class GenericOrganisationIdentification1:
     id: str = field(
         metadata={
             "name": "Id",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
-            "max_length": 256,
+            "max_length": 35,
         }
     )
     schme_nm: None | OrganisationIdentificationSchemeName1Choice = field(
@@ -1294,7 +1199,7 @@ class GenericOrganisationIdentification3:
         metadata={
             "name": "SchmeNm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     issr: None | str = field(
@@ -1302,7 +1207,7 @@ class GenericOrganisationIdentification3:
         metadata={
             "name": "Issr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1310,14 +1215,14 @@ class GenericOrganisationIdentification3:
 
 
 @dataclass(kw_only=True)
-class GenericPersonIdentification2:
+class GenericPersonIdentification1:
     id: str = field(
         metadata={
             "name": "Id",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
-            "max_length": 256,
+            "max_length": 35,
         }
     )
     schme_nm: None | PersonIdentificationSchemeName1Choice = field(
@@ -1325,7 +1230,7 @@ class GenericPersonIdentification2:
         metadata={
             "name": "SchmeNm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     issr: None | str = field(
@@ -1333,7 +1238,7 @@ class GenericPersonIdentification2:
         metadata={
             "name": "Issr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1347,7 +1252,7 @@ class PaymentTypeInformation29:
         metadata={
             "name": "InstrPrty",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     svc_lvl: list[ServiceLevel8Choice] = field(
@@ -1355,7 +1260,7 @@ class PaymentTypeInformation29:
         metadata={
             "name": "SvcLvl",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     lcl_instrm: None | LocalInstrument2Choice = field(
@@ -1363,7 +1268,7 @@ class PaymentTypeInformation29:
         metadata={
             "name": "LclInstrm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     seq_tp: None | SequenceType3Code = field(
@@ -1371,7 +1276,7 @@ class PaymentTypeInformation29:
         metadata={
             "name": "SeqTp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     ctgy_purp: None | CategoryPurpose1Choice = field(
@@ -1379,7 +1284,7 @@ class PaymentTypeInformation29:
         metadata={
             "name": "CtgyPurp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
@@ -1391,17 +1296,39 @@ class ProxyAccountIdentification1:
         metadata={
             "name": "Tp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     id: str = field(
         metadata={
             "name": "Id",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 2048,
         }
+    )
+
+
+@dataclass(kw_only=True)
+class ReferredDocumentType3Choice:
+    cd: None | DocumentType6Code = field(
+        default=None,
+        metadata={
+            "name": "Cd",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    prtry: None | str = field(
+        default=None,
+        metadata={
+            "name": "Prtry",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+            "min_length": 1,
+            "max_length": 35,
+        },
     )
 
 
@@ -1412,7 +1339,7 @@ class StructuredRegulatoryReporting3:
         metadata={
             "name": "Tp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1422,7 +1349,7 @@ class StructuredRegulatoryReporting3:
         metadata={
             "name": "Dt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     ctry: None | str = field(
@@ -1430,7 +1357,7 @@ class StructuredRegulatoryReporting3:
         metadata={
             "name": "Ctry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[A-Z]{2,2}",
         },
     )
@@ -1439,7 +1366,7 @@ class StructuredRegulatoryReporting3:
         metadata={
             "name": "Cd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 10,
         },
@@ -1449,7 +1376,7 @@ class StructuredRegulatoryReporting3:
         metadata={
             "name": "Amt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     inf: list[str] = field(
@@ -1457,7 +1384,7 @@ class StructuredRegulatoryReporting3:
         metadata={
             "name": "Inf",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1471,7 +1398,7 @@ class SupplementaryData1:
         metadata={
             "name": "PlcAndNm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 350,
         },
@@ -1480,7 +1407,26 @@ class SupplementaryData1:
         metadata={
             "name": "Envlp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        }
+    )
+
+
+@dataclass(kw_only=True)
+class TaxAmountAndType1:
+    tp: None | TaxAmountType1Choice = field(
+        default=None,
+        metadata={
+            "name": "Tp",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    amt: ActiveOrHistoricCurrencyAndAmount = field(
+        metadata={
+            "name": "Amt",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
 
@@ -1492,7 +1438,7 @@ class TaxParty2:
         metadata={
             "name": "TaxId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1502,7 +1448,7 @@ class TaxParty2:
         metadata={
             "name": "RegnId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1512,7 +1458,7 @@ class TaxParty2:
         metadata={
             "name": "TaxTp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1522,19 +1468,19 @@ class TaxParty2:
         metadata={
             "name": "Authstn",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class TaxPeriod3:
-    yr: None | XmlPeriod = field(
+class TaxPeriod2:
+    yr: None | XmlDate = field(
         default=None,
         metadata={
             "name": "Yr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     tp: None | TaxRecordPeriod1Code = field(
@@ -1542,7 +1488,7 @@ class TaxPeriod3:
         metadata={
             "name": "Tp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     fr_to_dt: None | DatePeriod2 = field(
@@ -1550,7 +1496,7 @@ class TaxPeriod3:
         metadata={
             "name": "FrToDt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
@@ -1562,7 +1508,7 @@ class AccountIdentification4Choice:
         metadata={
             "name": "IBAN",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[A-Z]{2,2}[0-9]{2,2}[a-zA-Z0-9]{1,30}",
         },
     )
@@ -1571,47 +1517,26 @@ class AccountIdentification4Choice:
         metadata={
             "name": "Othr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class AdviceType1:
-    cdt_advc: None | AdviceType1Choice = field(
-        default=None,
+class CreditorReferenceType2:
+    cd_or_prtry: CreditorReferenceType1Choice = field(
         metadata={
-            "name": "CdtAdvc",
+            "name": "CdOrPrtry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-        },
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        }
     )
-    dbt_advc: None | AdviceType1Choice = field(
+    issr: None | str = field(
         default=None,
         metadata={
-            "name": "DbtAdvc",
+            "name": "Issr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-        },
-    )
-
-
-@dataclass(kw_only=True)
-class CreditorReferenceInformation3:
-    tp: None | CreditorReferenceType3 = field(
-        default=None,
-        metadata={
-            "name": "Tp",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-        },
-    )
-    ref: None | str = field(
-        default=None,
-        metadata={
-            "name": "Ref",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1625,7 +1550,7 @@ class DocumentLineIdentification1:
         metadata={
             "name": "Tp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     nb: None | str = field(
@@ -1633,7 +1558,7 @@ class DocumentLineIdentification1:
         metadata={
             "name": "Nb",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1643,7 +1568,7 @@ class DocumentLineIdentification1:
         metadata={
             "name": "RltdDt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
@@ -1655,7 +1580,7 @@ class Frequency36Choice:
         metadata={
             "name": "Tp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     prd: None | FrequencyPeriod1 = field(
@@ -1663,7 +1588,7 @@ class Frequency36Choice:
         metadata={
             "name": "Prd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     pt_in_tm: None | FrequencyAndMoment1 = field(
@@ -1671,19 +1596,19 @@ class Frequency36Choice:
         metadata={
             "name": "PtInTm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class OrganisationIdentification39:
+class OrganisationIdentification29:
     any_bic: None | str = field(
         default=None,
         metadata={
             "name": "AnyBIC",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[A-Z0-9]{4,4}[A-Z]{2,2}[A-Z0-9]{2,2}([A-Z0-9]{3,3}){0,1}",
         },
     )
@@ -1692,58 +1617,48 @@ class OrganisationIdentification39:
         metadata={
             "name": "LEI",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[A-Z0-9]{18,18}[0-9]{2,2}",
         },
     )
-    othr: list[GenericOrganisationIdentification3] = field(
+    othr: list[GenericOrganisationIdentification1] = field(
         default_factory=list,
         metadata={
             "name": "Othr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class PersonIdentification18:
+class PersonIdentification13:
     dt_and_plc_of_birth: None | DateAndPlaceOfBirth1 = field(
         default=None,
         metadata={
             "name": "DtAndPlcOfBirth",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    othr: list[GenericPersonIdentification2] = field(
+    othr: list[GenericPersonIdentification1] = field(
         default_factory=list,
         metadata={
             "name": "Othr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class PostalAddress27:
+class PostalAddress24:
     adr_tp: None | AddressType3Choice = field(
         default=None,
         metadata={
             "name": "AdrTp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-        },
-    )
-    care_of: None | str = field(
-        default=None,
-        metadata={
-            "name": "CareOf",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-            "min_length": 1,
-            "max_length": 140,
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     dept: None | str = field(
@@ -1751,7 +1666,7 @@ class PostalAddress27:
         metadata={
             "name": "Dept",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 70,
         },
@@ -1761,7 +1676,7 @@ class PostalAddress27:
         metadata={
             "name": "SubDept",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 70,
         },
@@ -1771,9 +1686,9 @@ class PostalAddress27:
         metadata={
             "name": "StrtNm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
-            "max_length": 140,
+            "max_length": 70,
         },
     )
     bldg_nb: None | str = field(
@@ -1781,7 +1696,7 @@ class PostalAddress27:
         metadata={
             "name": "BldgNb",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 16,
         },
@@ -1791,9 +1706,9 @@ class PostalAddress27:
         metadata={
             "name": "BldgNm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
-            "max_length": 140,
+            "max_length": 35,
         },
     )
     flr: None | str = field(
@@ -1801,19 +1716,9 @@ class PostalAddress27:
         metadata={
             "name": "Flr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 70,
-        },
-    )
-    unit_nb: None | str = field(
-        default=None,
-        metadata={
-            "name": "UnitNb",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-            "min_length": 1,
-            "max_length": 16,
         },
     )
     pst_bx: None | str = field(
@@ -1821,7 +1726,7 @@ class PostalAddress27:
         metadata={
             "name": "PstBx",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 16,
         },
@@ -1831,7 +1736,7 @@ class PostalAddress27:
         metadata={
             "name": "Room",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 70,
         },
@@ -1841,7 +1746,7 @@ class PostalAddress27:
         metadata={
             "name": "PstCd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 16,
         },
@@ -1851,9 +1756,9 @@ class PostalAddress27:
         metadata={
             "name": "TwnNm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
-            "max_length": 140,
+            "max_length": 35,
         },
     )
     twn_lctn_nm: None | str = field(
@@ -1861,9 +1766,9 @@ class PostalAddress27:
         metadata={
             "name": "TwnLctnNm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
-            "max_length": 140,
+            "max_length": 35,
         },
     )
     dstrct_nm: None | str = field(
@@ -1871,9 +1776,9 @@ class PostalAddress27:
         metadata={
             "name": "DstrctNm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
-            "max_length": 140,
+            "max_length": 35,
         },
     )
     ctry_sub_dvsn: None | str = field(
@@ -1881,7 +1786,7 @@ class PostalAddress27:
         metadata={
             "name": "CtrySubDvsn",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1891,7 +1796,7 @@ class PostalAddress27:
         metadata={
             "name": "Ctry",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[A-Z]{2,2}",
         },
     )
@@ -1900,10 +1805,31 @@ class PostalAddress27:
         metadata={
             "name": "AdrLine",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "max_occurs": 7,
             "min_length": 1,
             "max_length": 70,
+        },
+    )
+
+
+@dataclass(kw_only=True)
+class ReferredDocumentType4:
+    cd_or_prtry: ReferredDocumentType3Choice = field(
+        metadata={
+            "name": "CdOrPrtry",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        }
+    )
+    issr: None | str = field(
+        default=None,
+        metadata={
+            "name": "Issr",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+            "min_length": 1,
+            "max_length": 35,
         },
     )
 
@@ -1915,7 +1841,7 @@ class RegulatoryReporting3:
         metadata={
             "name": "DbtCdtRptgInd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     authrty: None | RegulatoryAuthority2 = field(
@@ -1923,7 +1849,7 @@ class RegulatoryReporting3:
         metadata={
             "name": "Authrty",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     dtls: list[StructuredRegulatoryReporting3] = field(
@@ -1931,19 +1857,43 @@ class RegulatoryReporting3:
         metadata={
             "name": "Dtls",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class RemittanceAmount4:
-    rmt_amt_and_tp: list[DocumentAmount1] = field(
+class RemittanceAmount2:
+    due_pybl_amt: None | ActiveOrHistoricCurrencyAndAmount = field(
+        default=None,
+        metadata={
+            "name": "DuePyblAmt",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    dscnt_apld_amt: list[DiscountAmountAndType1] = field(
         default_factory=list,
         metadata={
-            "name": "RmtAmtAndTp",
+            "name": "DscntApldAmt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    cdt_note_amt: None | ActiveOrHistoricCurrencyAndAmount = field(
+        default=None,
+        metadata={
+            "name": "CdtNoteAmt",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    tax_amt: list[TaxAmountAndType1] = field(
+        default_factory=list,
+        metadata={
+            "name": "TaxAmt",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     adjstmnt_amt_and_rsn: list[DocumentAdjustment1] = field(
@@ -1951,38 +1901,98 @@ class RemittanceAmount4:
         metadata={
             "name": "AdjstmntAmtAndRsn",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    rmtd_amt: None | ActiveOrHistoricCurrencyAndAmount = field(
+        default=None,
+        metadata={
+            "name": "RmtdAmt",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class TaxRecordDetails3:
-    prd: None | TaxPeriod3 = field(
+class RemittanceAmount3:
+    due_pybl_amt: None | ActiveOrHistoricCurrencyAndAmount = field(
+        default=None,
+        metadata={
+            "name": "DuePyblAmt",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    dscnt_apld_amt: list[DiscountAmountAndType1] = field(
+        default_factory=list,
+        metadata={
+            "name": "DscntApldAmt",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    cdt_note_amt: None | ActiveOrHistoricCurrencyAndAmount = field(
+        default=None,
+        metadata={
+            "name": "CdtNoteAmt",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    tax_amt: list[TaxAmountAndType1] = field(
+        default_factory=list,
+        metadata={
+            "name": "TaxAmt",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    adjstmnt_amt_and_rsn: list[DocumentAdjustment1] = field(
+        default_factory=list,
+        metadata={
+            "name": "AdjstmntAmtAndRsn",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    rmtd_amt: None | ActiveOrHistoricCurrencyAndAmount = field(
+        default=None,
+        metadata={
+            "name": "RmtdAmt",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+
+
+@dataclass(kw_only=True)
+class TaxRecordDetails2:
+    prd: None | TaxPeriod2 = field(
         default=None,
         metadata={
             "name": "Prd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     amt: ActiveOrHistoricCurrencyAndAmount = field(
         metadata={
             "name": "Amt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
 
 
 @dataclass(kw_only=True)
-class BranchData5:
+class BranchData3:
     id: None | str = field(
         default=None,
         metadata={
             "name": "Id",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -1992,7 +2002,7 @@ class BranchData5:
         metadata={
             "name": "LEI",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[A-Z0-9]{18,18}[0-9]{2,2}",
         },
     )
@@ -2001,37 +2011,36 @@ class BranchData5:
         metadata={
             "name": "Nm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 140,
         },
     )
-    pstl_adr: None | PostalAddress27 = field(
+    pstl_adr: None | PostalAddress24 = field(
         default=None,
         metadata={
             "name": "PstlAdr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class CashAccount40:
-    id: None | AccountIdentification4Choice = field(
-        default=None,
+class CashAccount38:
+    id: AccountIdentification4Choice = field(
         metadata={
             "name": "Id",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-        },
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        }
     )
     tp: None | CashAccountType2Choice = field(
         default=None,
         metadata={
             "name": "Tp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     ccy: None | str = field(
@@ -2039,7 +2048,7 @@ class CashAccount40:
         metadata={
             "name": "Ccy",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[A-Z]{3,3}",
         },
     )
@@ -2048,7 +2057,7 @@ class CashAccount40:
         metadata={
             "name": "Nm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 70,
         },
@@ -2058,19 +2067,41 @@ class CashAccount40:
         metadata={
             "name": "Prxy",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class DocumentLineInformation2:
+class CreditorReferenceInformation2:
+    tp: None | CreditorReferenceType2 = field(
+        default=None,
+        metadata={
+            "name": "Tp",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    ref: None | str = field(
+        default=None,
+        metadata={
+            "name": "Ref",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+            "min_length": 1,
+            "max_length": 35,
+        },
+    )
+
+
+@dataclass(kw_only=True)
+class DocumentLineInformation1:
     id: list[DocumentLineIdentification1] = field(
         default_factory=list,
         metadata={
             "name": "Id",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_occurs": 1,
         },
     )
@@ -2079,29 +2110,29 @@ class DocumentLineInformation2:
         metadata={
             "name": "Desc",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 2048,
         },
     )
-    amt: None | RemittanceAmount4 = field(
+    amt: None | RemittanceAmount3 = field(
         default=None,
         metadata={
             "name": "Amt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class FinancialInstitutionIdentification23:
+class FinancialInstitutionIdentification18:
     bicfi: None | str = field(
         default=None,
         metadata={
             "name": "BICFI",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[A-Z0-9]{4,4}[A-Z]{2,2}[A-Z0-9]{2,2}([A-Z0-9]{3,3}){0,1}",
         },
     )
@@ -2110,7 +2141,7 @@ class FinancialInstitutionIdentification23:
         metadata={
             "name": "ClrSysMmbId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     lei: None | str = field(
@@ -2118,7 +2149,7 @@ class FinancialInstitutionIdentification23:
         metadata={
             "name": "LEI",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[A-Z0-9]{18,18}[0-9]{2,2}",
         },
     )
@@ -2127,17 +2158,17 @@ class FinancialInstitutionIdentification23:
         metadata={
             "name": "Nm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 140,
         },
     )
-    pstl_adr: None | PostalAddress27 = field(
+    pstl_adr: None | PostalAddress24 = field(
         default=None,
         metadata={
             "name": "PstlAdr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     othr: None | GenericFinancialIdentification1 = field(
@@ -2145,59 +2176,59 @@ class FinancialInstitutionIdentification23:
         metadata={
             "name": "Othr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class NameAndAddress18:
+class NameAndAddress16:
     nm: str = field(
         metadata={
             "name": "Nm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 140,
         }
     )
-    adr: PostalAddress27 = field(
+    adr: PostalAddress24 = field(
         metadata={
             "name": "Adr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
 
 
 @dataclass(kw_only=True)
-class Party52Choice:
-    org_id: None | OrganisationIdentification39 = field(
+class Party38Choice:
+    org_id: None | OrganisationIdentification29 = field(
         default=None,
         metadata={
             "name": "OrgId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    prvt_id: None | PersonIdentification18 = field(
+    prvt_id: None | PersonIdentification13 = field(
         default=None,
         metadata={
             "name": "PrvtId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class TaxAmount3:
+class TaxAmount2:
     rate: None | Decimal = field(
         default=None,
         metadata={
             "name": "Rate",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "total_digits": 11,
             "fraction_digits": 10,
         },
@@ -2207,7 +2238,7 @@ class TaxAmount3:
         metadata={
             "name": "TaxblBaseAmt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     ttl_amt: None | ActiveOrHistoricCurrencyAndAmount = field(
@@ -2215,64 +2246,64 @@ class TaxAmount3:
         metadata={
             "name": "TtlAmt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    dtls: list[TaxRecordDetails3] = field(
+    dtls: list[TaxRecordDetails2] = field(
         default_factory=list,
         metadata={
             "name": "Dtls",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class BranchAndFinancialInstitutionIdentification8:
-    fin_instn_id: FinancialInstitutionIdentification23 = field(
+class BranchAndFinancialInstitutionIdentification6:
+    fin_instn_id: FinancialInstitutionIdentification18 = field(
         metadata={
             "name": "FinInstnId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
-    brnch_id: None | BranchData5 = field(
+    brnch_id: None | BranchData3 = field(
         default=None,
         metadata={
             "name": "BrnchId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class PartyIdentification272:
+class PartyIdentification135:
     nm: None | str = field(
         default=None,
         metadata={
             "name": "Nm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 140,
         },
     )
-    pstl_adr: None | PostalAddress27 = field(
+    pstl_adr: None | PostalAddress24 = field(
         default=None,
         metadata={
             "name": "PstlAdr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    id: None | Party52Choice = field(
+    id: None | Party38Choice = field(
         default=None,
         metadata={
             "name": "Id",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     ctry_of_res: None | str = field(
@@ -2280,28 +2311,28 @@ class PartyIdentification272:
         metadata={
             "name": "CtryOfRes",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[A-Z]{2,2}",
         },
     )
-    ctct_dtls: None | Contact13 = field(
+    ctct_dtls: None | Contact4 = field(
         default=None,
         metadata={
             "name": "CtctDtls",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class ReferredDocumentInformation8:
-    tp: None | DocumentType1 = field(
+class ReferredDocumentInformation7:
+    tp: None | ReferredDocumentType4 = field(
         default=None,
         metadata={
             "name": "Tp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     nb: None | str = field(
@@ -2309,36 +2340,36 @@ class ReferredDocumentInformation8:
         metadata={
             "name": "Nb",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
     )
-    rltd_dt: None | DateAndType1 = field(
+    rltd_dt: None | XmlDate = field(
         default=None,
         metadata={
             "name": "RltdDt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    line_dtls: list[DocumentLineInformation2] = field(
+    line_dtls: list[DocumentLineInformation1] = field(
         default_factory=list,
         metadata={
             "name": "LineDtls",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class RemittanceLocationData2:
+class RemittanceLocationData1:
     mtd: RemittanceLocationMethod2Code = field(
         metadata={
             "name": "Mtd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
     elctrnc_adr: None | str = field(
@@ -2346,29 +2377,29 @@ class RemittanceLocationData2:
         metadata={
             "name": "ElctrncAdr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 2048,
         },
     )
-    pstl_adr: None | NameAndAddress18 = field(
+    pstl_adr: None | NameAndAddress16 = field(
         default=None,
         metadata={
             "name": "PstlAdr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class TaxRecord3:
+class TaxRecord2:
     tp: None | str = field(
         default=None,
         metadata={
             "name": "Tp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -2378,7 +2409,7 @@ class TaxRecord3:
         metadata={
             "name": "Ctgy",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -2388,7 +2419,7 @@ class TaxRecord3:
         metadata={
             "name": "CtgyDtls",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -2398,7 +2429,7 @@ class TaxRecord3:
         metadata={
             "name": "DbtrSts",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -2408,7 +2439,7 @@ class TaxRecord3:
         metadata={
             "name": "CertId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -2418,25 +2449,25 @@ class TaxRecord3:
         metadata={
             "name": "FrmsCd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
     )
-    prd: None | TaxPeriod3 = field(
+    prd: None | TaxPeriod2 = field(
         default=None,
         metadata={
             "name": "Prd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    tax_amt: None | TaxAmount3 = field(
+    tax_amt: None | TaxAmount2 = field(
         default=None,
         metadata={
             "name": "TaxAmt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     addtl_inf: None | str = field(
@@ -2444,7 +2475,7 @@ class TaxRecord3:
         metadata={
             "name": "AddtlInf",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 140,
         },
@@ -2452,75 +2483,75 @@ class TaxRecord3:
 
 
 @dataclass(kw_only=True)
-class AmendmentInformationDetails15:
+class AmendmentInformationDetails13:
     orgnl_mndt_id: None | str = field(
         default=None,
         metadata={
             "name": "OrgnlMndtId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
     )
-    orgnl_cdtr_schme_id: None | PartyIdentification272 = field(
+    orgnl_cdtr_schme_id: None | PartyIdentification135 = field(
         default=None,
         metadata={
             "name": "OrgnlCdtrSchmeId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    orgnl_cdtr_agt: None | BranchAndFinancialInstitutionIdentification8 = (
+    orgnl_cdtr_agt: None | BranchAndFinancialInstitutionIdentification6 = (
         field(
             default=None,
             metadata={
                 "name": "OrgnlCdtrAgt",
                 "type": "Element",
-                "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+                "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             },
         )
     )
-    orgnl_cdtr_agt_acct: None | CashAccount40 = field(
+    orgnl_cdtr_agt_acct: None | CashAccount38 = field(
         default=None,
         metadata={
             "name": "OrgnlCdtrAgtAcct",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    orgnl_dbtr: None | PartyIdentification272 = field(
+    orgnl_dbtr: None | PartyIdentification135 = field(
         default=None,
         metadata={
             "name": "OrgnlDbtr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    orgnl_dbtr_acct: None | CashAccount40 = field(
+    orgnl_dbtr_acct: None | CashAccount38 = field(
         default=None,
         metadata={
             "name": "OrgnlDbtrAcct",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    orgnl_dbtr_agt: None | BranchAndFinancialInstitutionIdentification8 = (
+    orgnl_dbtr_agt: None | BranchAndFinancialInstitutionIdentification6 = (
         field(
             default=None,
             metadata={
                 "name": "OrgnlDbtrAgt",
                 "type": "Element",
-                "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+                "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             },
         )
     )
-    orgnl_dbtr_agt_acct: None | CashAccount40 = field(
+    orgnl_dbtr_agt_acct: None | CashAccount38 = field(
         default=None,
         metadata={
             "name": "OrgnlDbtrAgtAcct",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     orgnl_fnl_colltn_dt: None | XmlDate = field(
@@ -2528,7 +2559,7 @@ class AmendmentInformationDetails15:
         metadata={
             "name": "OrgnlFnlColltnDt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     orgnl_frqcy: None | Frequency36Choice = field(
@@ -2536,7 +2567,7 @@ class AmendmentInformationDetails15:
         metadata={
             "name": "OrgnlFrqcy",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     orgnl_rsn: None | MandateSetupReason1Choice = field(
@@ -2544,7 +2575,7 @@ class AmendmentInformationDetails15:
         metadata={
             "name": "OrgnlRsn",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     orgnl_trckg_days: None | str = field(
@@ -2552,35 +2583,35 @@ class AmendmentInformationDetails15:
         metadata={
             "name": "OrgnlTrckgDays",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[0-9]{2}",
         },
     )
 
 
 @dataclass(kw_only=True)
-class Garnishment4:
+class Garnishment3:
     tp: GarnishmentType1 = field(
         metadata={
             "name": "Tp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
-    grnshee: None | PartyIdentification272 = field(
+    grnshee: None | PartyIdentification135 = field(
         default=None,
         metadata={
             "name": "Grnshee",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    grnshmt_admstr: None | PartyIdentification272 = field(
+    grnshmt_admstr: None | PartyIdentification135 = field(
         default=None,
         metadata={
             "name": "GrnshmtAdmstr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     ref_nb: None | str = field(
@@ -2588,7 +2619,7 @@ class Garnishment4:
         metadata={
             "name": "RefNb",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 140,
         },
@@ -2598,7 +2629,7 @@ class Garnishment4:
         metadata={
             "name": "Dt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     rmtd_amt: None | ActiveOrHistoricCurrencyAndAmount = field(
@@ -2606,7 +2637,7 @@ class Garnishment4:
         metadata={
             "name": "RmtdAmt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     fmly_mdcl_insrnc_ind: None | bool = field(
@@ -2614,7 +2645,7 @@ class Garnishment4:
         metadata={
             "name": "FmlyMdclInsrncInd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     mplyee_termntn_ind: None | bool = field(
@@ -2622,18 +2653,18 @@ class Garnishment4:
         metadata={
             "name": "MplyeeTermntnInd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class GroupHeader118:
+class GroupHeader83:
     msg_id: str = field(
         metadata={
             "name": "MsgId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         }
@@ -2642,7 +2673,7 @@ class GroupHeader118:
         metadata={
             "name": "CreDtTm",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
     authstn: list[Authorisation1Choice] = field(
@@ -2650,7 +2681,7 @@ class GroupHeader118:
         metadata={
             "name": "Authstn",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "max_occurs": 2,
         },
     )
@@ -2658,7 +2689,7 @@ class GroupHeader118:
         metadata={
             "name": "NbOfTxs",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[0-9]{1,15}",
         }
     )
@@ -2667,58 +2698,58 @@ class GroupHeader118:
         metadata={
             "name": "CtrlSum",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "total_digits": 18,
             "fraction_digits": 17,
         },
     )
-    initg_pty: PartyIdentification272 = field(
+    initg_pty: PartyIdentification135 = field(
         metadata={
             "name": "InitgPty",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
-    fwdg_agt: None | BranchAndFinancialInstitutionIdentification8 = field(
+    fwdg_agt: None | BranchAndFinancialInstitutionIdentification6 = field(
         default=None,
         metadata={
             "name": "FwdgAgt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class RemittanceLocation8:
+class RemittanceLocation7:
     rmt_id: None | str = field(
         default=None,
         metadata={
             "name": "RmtId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
     )
-    rmt_lctn_dtls: list[RemittanceLocationData2] = field(
+    rmt_lctn_dtls: list[RemittanceLocationData1] = field(
         default_factory=list,
         metadata={
             "name": "RmtLctnDtls",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class TaxData1:
+class TaxInformation7:
     cdtr: None | TaxParty1 = field(
         default=None,
         metadata={
             "name": "Cdtr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     dbtr: None | TaxParty2 = field(
@@ -2726,7 +2757,7 @@ class TaxData1:
         metadata={
             "name": "Dbtr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     ultmt_dbtr: None | TaxParty2 = field(
@@ -2734,7 +2765,7 @@ class TaxData1:
         metadata={
             "name": "UltmtDbtr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     admstn_zone: None | str = field(
@@ -2742,7 +2773,7 @@ class TaxData1:
         metadata={
             "name": "AdmstnZone",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -2752,7 +2783,7 @@ class TaxData1:
         metadata={
             "name": "RefNb",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 140,
         },
@@ -2762,7 +2793,7 @@ class TaxData1:
         metadata={
             "name": "Mtd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -2772,7 +2803,7 @@ class TaxData1:
         metadata={
             "name": "TtlTaxblBaseAmt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     ttl_tax_amt: None | ActiveOrHistoricCurrencyAndAmount = field(
@@ -2780,7 +2811,7 @@ class TaxData1:
         metadata={
             "name": "TtlTaxAmt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     dt: None | XmlDate = field(
@@ -2788,7 +2819,7 @@ class TaxData1:
         metadata={
             "name": "Dt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     seq_nb: None | Decimal = field(
@@ -2796,29 +2827,121 @@ class TaxData1:
         metadata={
             "name": "SeqNb",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "total_digits": 18,
             "fraction_digits": 0,
         },
     )
-    rcrd: list[TaxRecord3] = field(
+    rcrd: list[TaxRecord2] = field(
         default_factory=list,
         metadata={
             "name": "Rcrd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class MandateRelatedInformation16:
+class TaxInformation8:
+    cdtr: None | TaxParty1 = field(
+        default=None,
+        metadata={
+            "name": "Cdtr",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    dbtr: None | TaxParty2 = field(
+        default=None,
+        metadata={
+            "name": "Dbtr",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    admstn_zone: None | str = field(
+        default=None,
+        metadata={
+            "name": "AdmstnZone",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+            "min_length": 1,
+            "max_length": 35,
+        },
+    )
+    ref_nb: None | str = field(
+        default=None,
+        metadata={
+            "name": "RefNb",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+            "min_length": 1,
+            "max_length": 140,
+        },
+    )
+    mtd: None | str = field(
+        default=None,
+        metadata={
+            "name": "Mtd",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+            "min_length": 1,
+            "max_length": 35,
+        },
+    )
+    ttl_taxbl_base_amt: None | ActiveOrHistoricCurrencyAndAmount = field(
+        default=None,
+        metadata={
+            "name": "TtlTaxblBaseAmt",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    ttl_tax_amt: None | ActiveOrHistoricCurrencyAndAmount = field(
+        default=None,
+        metadata={
+            "name": "TtlTaxAmt",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    dt: None | XmlDate = field(
+        default=None,
+        metadata={
+            "name": "Dt",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+    seq_nb: None | Decimal = field(
+        default=None,
+        metadata={
+            "name": "SeqNb",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+            "total_digits": 18,
+            "fraction_digits": 0,
+        },
+    )
+    rcrd: list[TaxRecord2] = field(
+        default_factory=list,
+        metadata={
+            "name": "Rcrd",
+            "type": "Element",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
+        },
+    )
+
+
+@dataclass(kw_only=True)
+class MandateRelatedInformation14:
     mndt_id: None | str = field(
         default=None,
         metadata={
             "name": "MndtId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -2828,7 +2951,7 @@ class MandateRelatedInformation16:
         metadata={
             "name": "DtOfSgntr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     amdmnt_ind: None | bool = field(
@@ -2836,15 +2959,15 @@ class MandateRelatedInformation16:
         metadata={
             "name": "AmdmntInd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    amdmnt_inf_dtls: None | AmendmentInformationDetails15 = field(
+    amdmnt_inf_dtls: None | AmendmentInformationDetails13 = field(
         default=None,
         metadata={
             "name": "AmdmntInfDtls",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     elctrnc_sgntr: None | str = field(
@@ -2852,7 +2975,7 @@ class MandateRelatedInformation16:
         metadata={
             "name": "ElctrncSgntr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 1025,
         },
@@ -2862,7 +2985,7 @@ class MandateRelatedInformation16:
         metadata={
             "name": "FrstColltnDt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     fnl_colltn_dt: None | XmlDate = field(
@@ -2870,7 +2993,7 @@ class MandateRelatedInformation16:
         metadata={
             "name": "FnlColltnDt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     frqcy: None | Frequency36Choice = field(
@@ -2878,7 +3001,7 @@ class MandateRelatedInformation16:
         metadata={
             "name": "Frqcy",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     rsn: None | MandateSetupReason1Choice = field(
@@ -2886,7 +3009,7 @@ class MandateRelatedInformation16:
         metadata={
             "name": "Rsn",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     trckg_days: None | str = field(
@@ -2894,68 +3017,68 @@ class MandateRelatedInformation16:
         metadata={
             "name": "TrckgDays",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[0-9]{2}",
         },
     )
 
 
 @dataclass(kw_only=True)
-class StructuredRemittanceInformation18:
-    rfrd_doc_inf: list[ReferredDocumentInformation8] = field(
+class StructuredRemittanceInformation16:
+    rfrd_doc_inf: list[ReferredDocumentInformation7] = field(
         default_factory=list,
         metadata={
             "name": "RfrdDocInf",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    rfrd_doc_amt: None | RemittanceAmount4 = field(
+    rfrd_doc_amt: None | RemittanceAmount2 = field(
         default=None,
         metadata={
             "name": "RfrdDocAmt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    cdtr_ref_inf: None | CreditorReferenceInformation3 = field(
+    cdtr_ref_inf: None | CreditorReferenceInformation2 = field(
         default=None,
         metadata={
             "name": "CdtrRefInf",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    invcr: None | PartyIdentification272 = field(
+    invcr: None | PartyIdentification135 = field(
         default=None,
         metadata={
             "name": "Invcr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    invcee: None | PartyIdentification272 = field(
+    invcee: None | PartyIdentification135 = field(
         default=None,
         metadata={
             "name": "Invcee",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    tax_rmt: None | TaxData1 = field(
+    tax_rmt: None | TaxInformation7 = field(
         default=None,
         metadata={
             "name": "TaxRmt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    grnshmt_rmt: None | Garnishment4 = field(
+    grnshmt_rmt: None | Garnishment3 = field(
         default=None,
         metadata={
             "name": "GrnshmtRmt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     addtl_rmt_inf: list[str] = field(
@@ -2963,7 +3086,7 @@ class StructuredRemittanceInformation18:
         metadata={
             "name": "AddtlRmtInf",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "max_occurs": 3,
             "min_length": 1,
             "max_length": 140,
@@ -2972,21 +3095,21 @@ class StructuredRemittanceInformation18:
 
 
 @dataclass(kw_only=True)
-class DirectDebitTransaction12:
-    mndt_rltd_inf: None | MandateRelatedInformation16 = field(
+class DirectDebitTransaction10:
+    mndt_rltd_inf: None | MandateRelatedInformation14 = field(
         default=None,
         metadata={
             "name": "MndtRltdInf",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    cdtr_schme_id: None | PartyIdentification272 = field(
+    cdtr_schme_id: None | PartyIdentification135 = field(
         default=None,
         metadata={
             "name": "CdtrSchmeId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     pre_ntfctn_id: None | str = field(
@@ -2994,7 +3117,7 @@ class DirectDebitTransaction12:
         metadata={
             "name": "PreNtfctnId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         },
@@ -3004,40 +3127,40 @@ class DirectDebitTransaction12:
         metadata={
             "name": "PreNtfctnDt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class RemittanceInformation22:
+class RemittanceInformation16:
     ustrd: list[str] = field(
         default_factory=list,
         metadata={
             "name": "Ustrd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 140,
         },
     )
-    strd: list[StructuredRemittanceInformation18] = field(
+    strd: list[StructuredRemittanceInformation16] = field(
         default_factory=list,
         metadata={
             "name": "Strd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class DirectDebitTransactionInformation32:
+class DirectDebitTransactionInformation23:
     pmt_id: PaymentIdentification6 = field(
         metadata={
             "name": "PmtId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
     pmt_tp_inf: None | PaymentTypeInformation29 = field(
@@ -3045,14 +3168,14 @@ class DirectDebitTransactionInformation32:
         metadata={
             "name": "PmtTpInf",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     instd_amt: ActiveOrHistoricCurrencyAndAmount = field(
         metadata={
             "name": "InstdAmt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
     chrg_br: None | ChargeBearerType1Code = field(
@@ -3060,60 +3183,60 @@ class DirectDebitTransactionInformation32:
         metadata={
             "name": "ChrgBr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    drct_dbt_tx: None | DirectDebitTransaction12 = field(
+    drct_dbt_tx: None | DirectDebitTransaction10 = field(
         default=None,
         metadata={
             "name": "DrctDbtTx",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    ultmt_cdtr: None | PartyIdentification272 = field(
+    ultmt_cdtr: None | PartyIdentification135 = field(
         default=None,
         metadata={
             "name": "UltmtCdtr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    dbtr_agt: BranchAndFinancialInstitutionIdentification8 = field(
+    dbtr_agt: BranchAndFinancialInstitutionIdentification6 = field(
         metadata={
             "name": "DbtrAgt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
-    dbtr_agt_acct: None | CashAccount40 = field(
+    dbtr_agt_acct: None | CashAccount38 = field(
         default=None,
         metadata={
             "name": "DbtrAgtAcct",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    dbtr: PartyIdentification272 = field(
+    dbtr: PartyIdentification135 = field(
         metadata={
             "name": "Dbtr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
-    dbtr_acct: CashAccount40 = field(
+    dbtr_acct: CashAccount38 = field(
         metadata={
             "name": "DbtrAcct",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
-    ultmt_dbtr: None | PartyIdentification272 = field(
+    ultmt_dbtr: None | PartyIdentification135 = field(
         default=None,
         metadata={
             "name": "UltmtDbtr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     instr_for_cdtr_agt: None | str = field(
@@ -3121,7 +3244,7 @@ class DirectDebitTransactionInformation32:
         metadata={
             "name": "InstrForCdtrAgt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 140,
         },
@@ -3131,7 +3254,7 @@ class DirectDebitTransactionInformation32:
         metadata={
             "name": "Purp",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     rgltry_rptg: list[RegulatoryReporting3] = field(
@@ -3139,33 +3262,33 @@ class DirectDebitTransactionInformation32:
         metadata={
             "name": "RgltryRptg",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "max_occurs": 10,
         },
     )
-    tax: None | TaxData1 = field(
+    tax: None | TaxInformation8 = field(
         default=None,
         metadata={
             "name": "Tax",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    rltd_rmt_inf: list[RemittanceLocation8] = field(
+    rltd_rmt_inf: list[RemittanceLocation7] = field(
         default_factory=list,
         metadata={
             "name": "RltdRmtInf",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "max_occurs": 10,
         },
     )
-    rmt_inf: None | RemittanceInformation22 = field(
+    rmt_inf: None | RemittanceInformation16 = field(
         default=None,
         metadata={
             "name": "RmtInf",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     splmtry_data: list[SupplementaryData1] = field(
@@ -3173,18 +3296,18 @@ class DirectDebitTransactionInformation32:
         metadata={
             "name": "SplmtryData",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
 
 @dataclass(kw_only=True)
-class PaymentInstruction45:
+class PaymentInstruction29:
     pmt_inf_id: str = field(
         metadata={
             "name": "PmtInfId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_length": 1,
             "max_length": 35,
         }
@@ -3193,23 +3316,15 @@ class PaymentInstruction45:
         metadata={
             "name": "PmtMtd",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
-    )
-    reqd_advc_tp: None | AdviceType1 = field(
-        default=None,
-        metadata={
-            "name": "ReqdAdvcTp",
-            "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
-        },
     )
     btch_bookg: None | bool = field(
         default=None,
         metadata={
             "name": "BtchBookg",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     nb_of_txs: None | str = field(
@@ -3217,7 +3332,7 @@ class PaymentInstruction45:
         metadata={
             "name": "NbOfTxs",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "pattern": r"[0-9]{1,15}",
         },
     )
@@ -3226,7 +3341,7 @@ class PaymentInstruction45:
         metadata={
             "name": "CtrlSum",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "total_digits": 18,
             "fraction_digits": 17,
         },
@@ -3236,51 +3351,51 @@ class PaymentInstruction45:
         metadata={
             "name": "PmtTpInf",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     reqd_colltn_dt: XmlDate = field(
         metadata={
             "name": "ReqdColltnDt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
-    cdtr: PartyIdentification272 = field(
+    cdtr: PartyIdentification135 = field(
         metadata={
             "name": "Cdtr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
-    cdtr_acct: CashAccount40 = field(
+    cdtr_acct: CashAccount38 = field(
         metadata={
             "name": "CdtrAcct",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
-    cdtr_agt: BranchAndFinancialInstitutionIdentification8 = field(
+    cdtr_agt: BranchAndFinancialInstitutionIdentification6 = field(
         metadata={
             "name": "CdtrAgt",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
-    cdtr_agt_acct: None | CashAccount40 = field(
+    cdtr_agt_acct: None | CashAccount38 = field(
         default=None,
         metadata={
             "name": "CdtrAgtAcct",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    ultmt_cdtr: None | PartyIdentification272 = field(
+    ultmt_cdtr: None | PartyIdentification135 = field(
         default=None,
         metadata={
             "name": "UltmtCdtr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
     chrg_br: None | ChargeBearerType1Code = field(
@@ -3288,61 +3403,61 @@ class PaymentInstruction45:
         metadata={
             "name": "ChrgBr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    chrgs_acct: None | CashAccount40 = field(
+    chrgs_acct: None | CashAccount38 = field(
         default=None,
         metadata={
             "name": "ChrgsAcct",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    chrgs_acct_agt: None | BranchAndFinancialInstitutionIdentification8 = (
+    chrgs_acct_agt: None | BranchAndFinancialInstitutionIdentification6 = (
         field(
             default=None,
             metadata={
                 "name": "ChrgsAcctAgt",
                 "type": "Element",
-                "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+                "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             },
         )
     )
-    cdtr_schme_id: None | PartyIdentification272 = field(
+    cdtr_schme_id: None | PartyIdentification135 = field(
         default=None,
         metadata={
             "name": "CdtrSchmeId",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
-    drct_dbt_tx_inf: list[DirectDebitTransactionInformation32] = field(
+    drct_dbt_tx_inf: list[DirectDebitTransactionInformation23] = field(
         default_factory=list,
         metadata={
             "name": "DrctDbtTxInf",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_occurs": 1,
         },
     )
 
 
 @dataclass(kw_only=True)
-class CustomerDirectDebitInitiationV11:
-    grp_hdr: GroupHeader118 = field(
+class CustomerDirectDebitInitiationV08:
+    grp_hdr: GroupHeader83 = field(
         metadata={
             "name": "GrpHdr",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         }
     )
-    pmt_inf: list[PaymentInstruction45] = field(
+    pmt_inf: list[PaymentInstruction29] = field(
         default_factory=list,
         metadata={
             "name": "PmtInf",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
             "min_occurs": 1,
         },
     )
@@ -3351,7 +3466,7 @@ class CustomerDirectDebitInitiationV11:
         metadata={
             "name": "SplmtryData",
             "type": "Element",
-            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11",
+            "namespace": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08",
         },
     )
 
@@ -3359,9 +3474,9 @@ class CustomerDirectDebitInitiationV11:
 @dataclass(kw_only=True)
 class Document:
     class Meta:
-        namespace = "urn:iso:std:iso:20022:tech:xsd:pain.008.001.11"
+        namespace = "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08"
 
-    cstmr_drct_dbt_initn: CustomerDirectDebitInitiationV11 = field(
+    cstmr_drct_dbt_initn: CustomerDirectDebitInitiationV08 = field(
         metadata={
             "name": "CstmrDrctDbtInitn",
             "type": "Element",

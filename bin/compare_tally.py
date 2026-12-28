@@ -2,7 +2,7 @@
 
 from typing import List
 
-from memmer.generated.pain import PaymentInstruction45
+from memmer.generated.pain import PaymentInstruction29
 
 from xsdata.formats.dataclass.parsers import XmlParser
 
@@ -18,7 +18,7 @@ class PaymentInfo:
     name: str
 
 
-def extractPayments(info: PaymentInstruction45) -> List[PaymentInfo]:
+def extractPayments(info: PaymentInstruction29) -> List[PaymentInfo]:
     payments: List[PaymentInfo] = []
     for current in info.drct_dbt_tx_inf:
         assert current.instd_amt is not None

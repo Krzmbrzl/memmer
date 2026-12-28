@@ -92,7 +92,7 @@ version you are looking for.
 Once you have downloaded it into the `resources` directory, then execute the following (with the name of your spec) from within the `packages`
 directory:
 ```
-xsdata generate ../resources/pain.008.001.11.xsd --package memmer.generated.pain
+xsdata generate ../resources/pain.008.001.08.xsd --package memmer.generated.pain
 ```
 
 This requires `xsdata` to be installed via `pip3 install xsdata[cli]`
